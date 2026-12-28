@@ -74,7 +74,7 @@ dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);co
 #lsw{border:0;background:none;color:var(--sub);font:inherit;font-size:14px;text-decoration:underline;padding:10px 0 0;cursor:pointer}
 #users{width:min(520px,calc(100vw - 24px));max-height:88vh;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:18px}#users::backdrop{background:#0008}
 .uhd{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.uhd h2{margin:0;font-size:18px}
-#uadd div{display:flex;gap:8px;margin-top:4px}#uadd input{flex:1;font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit}#uadd button{width:auto;margin:0;flex:none}
+#uadd label{display:block;font-size:15px;margin:10px 0 4px}#uadd div{display:flex;gap:8px}#uadd>input{width:100%}#uadd input[readonly]{opacity:.7}#uadd input{flex:1;font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit}#uadd button{width:auto;margin:0;flex:none}
 #umsg{background:var(--soft);border-radius:8px;padding:11px 13px;margin:12px 0 0;font-size:15px}#umsg.bad{background:var(--badbg);color:var(--bad)}#umsg code{font-size:20px;font-weight:700;letter-spacing:1px;user-select:all}
 #ulist{margin-top:14px}.urow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding:10px 0}.urow small{margin-left:8px;color:var(--sub)}.urow span:last-child{display:flex;gap:6px}
 @media(max-width:560px){header .in{flex-wrap:wrap;row-gap:2px}#me{flex-basis:100%;text-align:right}#me:empty{display:none}}
@@ -100,7 +100,7 @@ dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);co
 </main>
 <div id="zoom" hidden></div>
 <dialog id="dlg" aria-labelledby="dlg-h"></dialog>
-<dialog id="users" aria-labelledby="uh"><div class="uhd"><h2 id="uh">사용자 관리</h2><button type="button" class="btn" data-u="close">닫기</button></div><form id="uadd"><label for="uname">추가할 사람 이름</label><div><input id="uname" maxlength="20" autocomplete="off"><button class="fill">추가</button></div></form><p id="umsg" role="status" hidden></p><div id="ulist"></div></dialog>
+<dialog id="users" aria-labelledby="uh"><div class="uhd"><h2 id="uh">사용자 관리</h2><button type="button" class="btn" data-u="close">닫기</button></div><form id="uadd"><label for="uname">이름</label><input id="uname" maxlength="20" autocomplete="off"><label for="upw">비밀번호 (7자 이상)</label><div><input id="upw" maxlength="40" autocomplete="off" placeholder="비워 두면 임시 비밀번호"><button class="fill">추가</button></div></form><p id="umsg" role="status" hidden></p><div id="ulist"></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script>window.HM_API={cs:'https://script.google.com/macros/s/AKfycbxm0vC-nbG7UNR7YEyfjyAB5RQ5J17ppeELzCOCjP1ZiJ8fpGAFm4RbqUuaeZCyijT8/exec',bp:'https://script.google.com/macros/s/AKfycbzP3z-tawhKHA6dPpas4K8zlHn14SomOslDot4kZxEUQ0IrXRG7Lkkjy14nLI0-jxKZjg/exec',full:'/confined/'};</script><script>
 {
@@ -647,7 +647,7 @@ $('v-ms').addEventListener('input', e => { const t = e.target, D = t.dataset;
 addEventListener('resize', () => { if (S.tab === 'ms' && M.p && M.p.H) preview(); });
 
 /* ---------- 로그인 ---------- */
-function gate() { const on = !!store('cm-t') || !API; $('login').hidden = on; document.querySelector('nav').hidden = !on; ['home', 'cs', 'bp', 'ms'].forEach(k => $('v-' + k).hidden = !on || k !== S.tab); $('me').innerHTML = on && API ? h(store('cm-n')) + (store('cm-r') === 'admin' ? ' <button type="button" data-u="open">사용자 관리</button>' : '') + ' <button data-go="bye">로그아웃</button>' : ''; return on; }
+function gate() { const on = !!store('cm-t') || !API; $('login').hidden = on; document.querySelector('nav').hidden = !on; ['home', 'cs', 'bp', 'ms'].forEach(k => $('v-' + k).hidden = !on || k !== S.tab); $('me').innerHTML = on && API ? h(store('cm-n')) + (store('cm-r') === 'admin' ? ' <button type="button" data-u="open">사용자 관리</button>' : '') + ' <button type="button" data-u="chg">비밀번호 바꾸기</button> <button data-go="bye">로그아웃</button>' : ''; return on; }
 let chg = false;
 function mode(c) { chg = c; $('lnew').hidden = !c; $('lpt').textContent = c ? '지금 비밀번호' : '비밀번호'; $('lgo').textContent = c ? '비밀번호 바꾸고 로그인' : '로그인'; $('lsw').textContent = c ? '로그인으로 돌아가기' : '비밀번호 바꾸기'; }
 $('lsw').onclick = () => { $('err').hidden = true; mode(!chg); };
@@ -664,22 +664,27 @@ $('login').onsubmit = async e => {
 };
 /* ---------- 사용자 관리 (관리자만, 권한은 서버가 확인) ---------- */
 const uSay = (t, bad) => { $('umsg').hidden = !t; $('umsg').className = bad ? 'bad' : ''; $('umsg').innerHTML = t; };
-const uPw = r => `<b>${h(r.name)}</b> 님의 임시 비밀번호 <code>${h(r.pw)}</code><br>지금만 보입니다. 본인에게 직접 알려주세요. 처음 로그인할 때 새 비밀번호로 바꾸게 됩니다.`;
-let uAsk = '';
+const uPw = r => !r.pw ? `<b>${h(r.name)}</b> 님의 비밀번호를 지정했습니다. 본인이 원하면 로그인한 뒤 바꿀 수 있습니다.` : `<b>${h(r.name)}</b> 님의 임시 비밀번호 <code>${h(r.pw)}</code><br>지금만 보입니다. 본인에게 직접 알려주세요. 처음 로그인할 때 새 비밀번호로 바꾸게 됩니다.`;
+let uAsk = '', uFix = '';
+// 이름을 넘기면 그 사람의 비밀번호를 다시 정하는 칸으로 바꿉니다.
+function uForm(n) { uFix = n; $('uname').value = n; $('uname').readOnly = !!n; $('upw').value = ''; $('uadd').querySelector('button').textContent = n ? '비밀번호 지정' : '추가'; $(n ? 'upw' : 'uname').focus(); }
 async function uList() {
   const L = await call('cs', 'users');
-  $('ulist').innerHTML = L.map(u => `<div class="urow"><span><b>${h(u.name)}</b><small>${u.role === 'admin' ? '관리자' : !u.on ? '사용 중지' : u.first ? '첫 로그인 전' : '사용 중'}</small></span>${u.role === 'admin' ? '' : `<span><button type="button" class="btn" data-u="reset" data-n="${h(u.name)}">비밀번호 초기화</button><button type="button" class="btn" data-u="${u.on ? 'off' : 'on'}" data-n="${h(u.name)}">${u.on ? '사용 중지' : '다시 사용'}</button></span>`}</div>`).join('');
+  $('ulist').innerHTML = L.map(u => `<div class="urow"><span><b>${h(u.name)}</b><small>${u.role === 'admin' ? '관리자' : !u.on ? '사용 중지' : u.first ? '첫 로그인 전' : '사용 중'}</small></span>${u.role === 'admin' ? '' : `<span><button type="button" class="btn" data-u="reset" data-n="${h(u.name)}">비밀번호 다시 지정</button><button type="button" class="btn" data-u="${u.on ? 'off' : 'on'}" data-n="${h(u.name)}">${u.on ? '사용 중지' : '다시 사용'}</button></span>`}</div>`).join('');
 }
 const uTry = async f => { try { await f(); } catch (x) { if (x.code === 'login') $('users').close(); uSay(h(x.message), true); } };
-$('uadd').onsubmit = e => { e.preventDefault(); const b = $('uadd').querySelector('button'); b.disabled = true; uTry(async () => { const r = await call('cs', 'userAdd', $('uname').value); $('uname').value = ''; uSay(uPw(r)); await uList(); }).then(() => b.disabled = false); };
+$('uadd').onsubmit = e => { e.preventDefault(); const b = $('uadd').querySelector('button'); b.disabled = true; uTry(async () => { const w = $('upw').value.trim(); if (w && w.length < 7) throw new Error('비밀번호는 7자 이상으로 정하세요'); const r = await call('cs', uFix ? 'userReset' : 'userAdd', uFix || $('uname').value, w); uForm(''); uSay(uPw(r)); await uList(); }).then(() => b.disabled = false); };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-u]'); if (!b) return; const a = b.dataset.u, n = b.dataset.n;
   if (a === 'close') { uSay(''); return $('users').close(); }
-  if (a === 'open') { uSay(''); $('ulist').textContent = '불러오는 중'; $('users').showModal(); return uTry(uList); }
-  if ((a === 'reset' || a === 'off') && uAsk !== a + n) { uAsk = a + n; b.textContent = '한 번 더 누르면 실행'; setTimeout(() => { if (uAsk === a + n) { uAsk = ''; if (b.isConnected) b.textContent = a === 'reset' ? '비밀번호 초기화' : '사용 중지'; } }, 4000); return; }
+  if (a === 'chg') { store('cm-chg', '1'); store('cm-t', null); return location.reload(); }
+  if (a === 'reset') { uSay(''); return uForm(uFix === n ? '' : n); }
+  if (a === 'open') { uForm(''); uSay(''); $('ulist').textContent = '불러오는 중'; $('users').showModal(); return uTry(uList); }
+  if (a === 'off' && uAsk !== a + n) { uAsk = a + n; b.textContent = '한 번 더 누르면 실행'; setTimeout(() => { if (uAsk === a + n) { uAsk = ''; if (b.isConnected) b.textContent = '사용 중지'; } }, 4000); return; }
   uAsk = ''; b.disabled = true;
-  uTry(async () => { if (a === 'reset') uSay(uPw(await call('cs', 'userReset', n))); else { await call('cs', 'userOn', n, a === 'on'); uSay(''); } await uList(); }).then(() => b.disabled = false);
+  uTry(async () => { await call('cs', 'userOn', n, a === 'on'); uSay(''); await uList(); }).then(() => b.disabled = false);
 });
+if (store('cm-chg')) { store('cm-chg', null); if (!store('cm-t')) { $('lname').value = store('cm-n'); mode(true); } }
 const DEMO=null;
 $('sample').hidden = !!API;
 if (gate()) { show('home'); load(); }
