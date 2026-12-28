@@ -71,14 +71,6 @@ dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);co
 @media(max-width:820px){.two{grid-template-columns:minmax(0,1fr);gap:0}}
 @media(max-width:600px){.hc,.sg,.ff{grid-template-columns:minmax(0,1fr)}.tg{flex-direction:column;gap:4px}.hide{display:none}nav button{flex:1;padding-inline:4px}th,td{padding:9px 4px;font-size:15px}#v-ms td .tag{padding:2px 6px;font-size:13px}#v-ms td{overflow-wrap:anywhere}#v-ms .nw{font-size:14px}.card{padding:15px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-#lsw{border:0;background:none;color:var(--sub);font:inherit;font-size:14px;text-decoration:underline;padding:10px 0 0;cursor:pointer}
-#users{width:min(520px,calc(100vw - 24px));max-height:88vh;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:18px}#users::backdrop{background:#0008}
-.uhd{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.uhd h2{margin:0;font-size:18px}
-#uadd div{display:flex;gap:8px;margin-top:4px}#uadd input{flex:1;font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit}#uadd button{width:auto;margin:0;flex:none}
-#umsg{background:var(--soft);border-radius:8px;padding:11px 13px;margin:12px 0 0;font-size:15px}#umsg.bad{background:var(--badbg);color:var(--bad)}#umsg code{font-size:20px;font-weight:700;letter-spacing:1px;user-select:all}
-#ulist{margin-top:14px}.urow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding:10px 0}.urow small{margin-left:8px;color:var(--sub)}.urow span:last-child{display:flex;gap:6px}
-@media(max-width:560px){header .in{flex-wrap:wrap;row-gap:2px}#me{flex-basis:100%;text-align:right}#me:empty{display:none}}
-#v-cs{position:relative}#csf.wait{opacity:0}#csw{position:absolute;inset:0 0 auto;text-align:center;color:var(--sub);padding:60px 16px;margin:0}
 </style></head>
 <body>
 <header><div class="in"><span id="logo"><img src="data:image/png;base64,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" alt="시티오씨엘 7단지" width="134" height="20"></span><h1>보건관리 통합 화면</h1><span id="me"></span></div></header>
@@ -91,16 +83,13 @@ dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);co
 <form id="login" class="card" hidden>
 <h2>로그인</h2>
 <label for="lname">이름</label><input id="lname" autocomplete="name">
-<label for="lpw" id="lpt">비밀번호</label><input id="lpw" type="password" autocomplete="current-password">
-<div id="lnew" hidden><label for="lp2">새 비밀번호 (7자 이상)</label><input id="lp2" type="password" autocomplete="new-password"><label for="lp3">새 비밀번호 한 번 더</label><input id="lp3" type="password" autocomplete="new-password"></div>
+<label for="lpw">비밀번호</label><input id="lpw" type="password" autocomplete="current-password">
 <button class="fill" id="lgo">로그인</button>
-<button type="button" id="lsw">비밀번호 바꾸기</button>
 </form>
 <section id="v-home"></section><section id="v-cs" hidden></section><section id="v-bp" hidden></section><section id="v-ms" hidden></section><section id="v-card" hidden></section>
 </main>
 <div id="zoom" hidden></div>
 <dialog id="dlg" aria-labelledby="dlg-h"></dialog>
-<dialog id="users" aria-labelledby="uh"><div class="uhd"><h2 id="uh">사용자 관리</h2><button type="button" class="btn" data-u="close">닫기</button></div><form id="uadd"><label for="uname">추가할 사람 이름</label><div><input id="uname" maxlength="20" autocomplete="off"><button class="fill">추가</button></div></form><p id="umsg" role="status" hidden></p><div id="ulist"></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script>window.HM_API={cs:'https://script.google.com/macros/s/AKfycbxm0vC-nbG7UNR7YEyfjyAB5RQ5J17ppeELzCOCjP1ZiJ8fpGAFm4RbqUuaeZCyijT8/exec',bp:'https://script.google.com/macros/s/AKfycbzP3z-tawhKHA6dPpas4K8zlHn14SomOslDot4kZxEUQ0IrXRG7Lkkjy14nLI0-jxKZjg/exec',full:'/confined/'};</script><script>
 {
@@ -192,15 +181,12 @@ function attend() {
 function cs(id) {
   let f = $('csf'); const at = id ? '#job-' + encodeURIComponent(id) : '';
   if (!f) {
-    f = document.createElement('iframe'); f.id = 'csf'; f.title = '밀폐공간 작업관리'; f.allow = 'clipboard-write'; f.className = 'wait'; $('v-cs').innerHTML = '<p id="csw">밀폐공간 작업을 불러오는 중</p>'; $('v-cs').append(f);
+    f = document.createElement('iframe'); f.id = 'csf'; f.title = '밀폐공간 작업관리'; f.allow = 'clipboard-write'; $('v-cs').replaceChildren(f);
     if (API) f.src = API.full + at; else csDemo(f, at);
     // 한 화면처럼 보이게 안쪽 머리글을 없애고, 바탕색과 폭을 다른 탭과 맞춥니다. 적정공기 기준은 위쪽에 한 줄로 남깁니다.
     const bg = getComputedStyle(document.body).backgroundColor;
     setInterval(() => { try { const d = f.contentDocument; if (d && d.querySelector('.appbar') && !d.getElementById('hm-slim')) { const s = d.createElement('style'); s.id = 'hm-slim';
-      s.textContent = `html,body{background:${bg}!important}.appbar{position:static!important;background:none!important;border:0!important;color:#53636e!important;padding-inline:0!important}.appbar-in{max-width:1180px!important;padding:14px 16px 0!important;justify-content:flex-start!important}.mark,#cmuser{display:none!important}.stdbar{color:#53636e!important}.stdbar *{color:#53636e!important}.stdbar b{color:#14222b!important}.stdbar span{background:#fff!important;border-color:#d3dbe0!important}.wrap{max-width:1180px!important;padding:12px 16px 40px!important}`; d.head.append(s); }
-        // 모양을 다 맞춘 뒤(또는 로그인 칸이 나올 때)만 보여 줍니다.
-        const form = d && d.getElementById('f'), ready = !!d && (!!d.getElementById('hm-slim') || (!!form && !form.hidden && !!d.getElementById('go')));
-        if (f.classList.contains('wait') === ready) { f.classList.toggle('wait', !ready); $('csw').hidden = ready; } } catch (e) {} }, 40);
+      s.textContent = `html,body{background:${bg}!important}.appbar{position:static!important;background:none!important;border:0!important;color:#53636e!important;padding-inline:0!important}.appbar-in{max-width:1180px!important;padding:14px 16px 0!important;justify-content:flex-start!important}.mark,#cmuser{display:none!important}.stdbar{color:#53636e!important}.stdbar *{color:#53636e!important}.stdbar b{color:#14222b!important}.stdbar span{background:#fff!important;border-color:#d3dbe0!important}.wrap{max-width:1180px!important;padding:12px 16px 40px!important}`; d.head.append(s); } } catch (e) {} }, 250);
   } else if (at) { if (API) f.contentWindow.location.hash = at; else f.contentWindow.postMessage({ hash: at }, '*'); }
 }
 function bp() {
@@ -213,11 +199,11 @@ function bp() {
       return `<tr><td><button class="nm" data-go="w:${h(k)}" aria-expanded="${S.open === k}">${h(w.name)}</button><span class="kd">${h(w.job)}</span></td>${now0 ? `<td class="hide"><span class="tag ${came(w)[1]}">${came(w)[0]}</span></td>` : ''}<td>${kinds(w)}</td><td>${exams(w)}</td><td>${top ? over(top) ? `<span class="tag bad">${top.high}/${top.low}</span>` : top.high + '/' + top.low : '–'}</td></tr>` + (S.open === k ? detail(c, w, k, n) : ''); }).join('') || `<tr><td colspan="${n}" class="none">등록된 근로자가 없습니다.</td></tr>`)).join('')}</tbody></table></section>`;
 }
 // 노션 근로자 이력정보에서 이름과 업체명이 모두 같은 사람을 찾아 붙입니다.
-const kinds = w => w.notion && w.notion.kinds.length ? w.notion.kinds.map(k => `<span class="tag">${h(k)}</span>`).join(' ') : `<span class="none">${S.bp.notion === false ? '연결 전' : '–'}</span>`;
+const kinds = w => w.notion && w.notion.kinds.length ? w.notion.kinds.map(k => `<span class="tag">${h(k)}</span>`).join(' ') : `<span class="none">${S.bp.notion === false ? '연결 전' : S.bp.notion === 'err' ? '불러오지 못함' : '–'}</span>`;
 // 최근 검진의 판정과 소견 이름. 직업성(배치전·특수)과 일반을 한 줄씩 보여 줍니다.
 const exTone = r => /^[CD]1/.test(r) ? 'bad' : /^[CD]2|유질환|의심/.test(r) ? 'warn' : 'no';
 function exams(w) {
-  const x = w.notion; if (!x) return `<span class="none">${S.bp.notion === false ? '노션 연결 전' : '노션에 없음'}</span>`;
+  const x = w.notion; if (!x) return `<span class="none">${S.bp.notion === false ? '노션 연결 전' : S.bp.notion === 'err' ? h(S.bp.nerr) : '노션에 없음'}</span>`;
   return [['직업성', x.special], ['일반', x.general]].map(([t, e]) => { if (!e) return `<p class="ex"><i>${t}</i><span class="none">기록 없음</span></p>`; const L = parse(e.note, e.kind).filter(o => o.name !== '생활습관').map(o => o.name);
     return `<p class="ex"><i>${t}</i><span><span class="tag ${exTone(e.result)}">${h(e.result)}</span> ${h(L.slice(0, 2).join(', '))}${L.length > 2 ? ` 외 ${L.length - 2}` : ''}</span></p>`; }).join('');
 }
@@ -238,9 +224,7 @@ const draw = () => S.tab !== 'cs' && VIEW[S.tab]();
 /* ---------- 동작 ---------- */
 async function loadBp(week) { try { S.bp = await call('bp', 'adminWeek', week || ''); S.bad.bp = ''; } catch (e) { S.bad.bp = '혈압 자료를 불러오지 못했습니다 · ' + e.message; } }
 async function loadCs() { try { const r = await call('cs', 'poll', -1, null); S.jobs = r.jobs; S.bad.jobs = ''; } catch (e) { S.bad.jobs = '밀폐공간 자료를 불러오지 못했습니다 · ' + e.message; } }
-// 밀폐공간 화면 코드를 미리 받아 두어 탭을 처음 눌러도 바로 뜨게 합니다.
-async function warm() { try { if (!API || !store('cm-t')) return; const r = await call('cs', 'app', store('cm-z') ? store('cm-v') : ''); if (r.gz) { store('cm-z', r.gz); store('cm-v', store('cm-z') === r.gz ? r.ver : null); } } catch (e) {} }
-async function load() { setTimeout(warm, 800); // 한쪽이 실패해도 다른 쪽은 보여 줍니다.
+async function load() { // 한쪽이 실패해도 다른 쪽은 보여 줍니다.
   await Promise.all([loadCs().then(draw), loadBp(S.bp && S.bp.week).then(draw)]);
   const b = [S.bad.jobs, S.bad.bp].filter(Boolean); $('err').hidden = !b.length; $('err').textContent = b.join(' / ');
 }
@@ -330,7 +314,7 @@ function suggest(w) {
 }
 function gaps(w) {
   const x = info(w), s = x.special, G = [], last = (x.talks || [])[0];
-  if (!w.notion) return [S.bp.notion === false ? '노션 연결 전이라 검진 결과가 나오지 않습니다. 소견은 직접 추가하세요.' : '노션에서 이름과 업체가 같은 근로자를 찾지 못함'];
+  if (!w.notion) return [S.bp.notion === false ? '노션 연결 전이라 검진 결과가 나오지 않습니다. 소견은 직접 추가하세요.' : S.bp.notion === 'err' ? S.bp.nerr + ' 검진 결과가 나오지 않습니다.' : '노션에서 이름과 업체가 같은 근로자를 찾지 못함'];
   if (!s) G.push('배치전·특수검진 결과 없음'); if (!x.general) G.push('일반검진 결과 없음');
   if (!w.counsel) {
     if (s && /^[CD]1$/.test(s.result) && !(last && last.date >= s.date)) G.push(s.result + ' 판정 뒤 상담 기록 없음');
@@ -539,17 +523,17 @@ const bodyH = p => { const L = p.H.filter(x => /^H3/.test(x[0])), k = [...L].sor
 const aidOf = (p, k) => p.aid.filter(t => t.startsWith(k + ':')).map(t => t.slice(k.length + 1).trim()).join('\n');
 /* 서버에서 받은 압축 목록을 풉니다. H·P는 코드와 공식 문구, s는 되풀이되는 글 모음입니다. */
 const RB = ['측정', '관리대상', '특별관리', '허용기준', '특수검진', '특수검진12'], PK = { 2: '예방', 3: '대응', 4: '저장', 5: '폐기' };
-const ST = { ok: ['출력 가능', 'ok'], none: ['표지 문구 없음', 'no'], nofile: ['원본 없음', 'warn'], link: ['원본 확인 필요', 'warn'], old: ['옛 양식', 'warn'] };
+const ST = { ok: ['출력 가능', 'ok'], none: ['출력 가능', 'ok'], new: ['원본 옮길 차례', 'warn'], nofile: ['원본 없음', 'warn'], link: ['원본 확인 필요', 'warn'], old: ['옛 양식', 'warn'] };
 function unpack(D) {
   const s = i => D.s[i] || '', a = L => (L || []).map(s);
   return D.l.map(p => { const G = { 예방: [], 대응: [], 저장: [], 폐기: [] }; (p.P || []).forEach(c => G[PK[c[1]]].push([c, D.P[c]]));
-    const q = { ...p, ln: p.ln || p.n, mk: s(p.mk), job: s(p.job), co: p.co || [], rev: p.rev || '', url: 'https://app.notion.com/p/' + p.u, sig: p.sig || '해당없음',
+    const q = { ...p, ln: p.ln || p.n, mk: s(p.mk), job: s(p.job), co: p.co || [], rev: p.rev || '', url: 'https://app.notion.com/p/' + p.u, W: p.w || ['', '', '', '', '', '', ''], sig: p.sig || (p.w && p.w[1]) || '해당없음',
       comp: (p.comp || []).map(c => ({ n: s(c[0]), cas: c[1], p: c[2], r: RB.filter((x, i) => c[3] & 1 << i), x: !!(c[3] & 64), w: c[4] })) };
     if (p.st === 'ok' || p.st === 'none') Object.assign(q, { addr: s(p.addr), tel: p.tel || '', pic: p.pic || [], H: (p.H || []).map(c => [c, D.H[c]]), P: G, aid: a(p.aid), care: a(p.care), ppe: a(p.ppe) }); else { delete q.H; delete q.P; }
     return q; });
 }
 async function ms() {
-  if (!M.list) { $('v-ms').innerHTML = '<p class="none">불러오는 중입니다.</p>'; try { M.list = unpack(await call('bp', 'adminChem')); } catch (e) { $('v-ms').innerHTML = `<div class="card"><p class="none">화학물질 자료를 불러오지 못했습니다. ${h(e.message)}</p></div>`; return; } }
+  if (!M.list) { $('v-ms').innerHTML = '<p class="none">불러오는 중입니다.</p>'; try { const D = await call('bp', 'adminChem'); M.warn = D.warn || ''; M.list = unpack(D); } catch (e) { $('v-ms').innerHTML = `<div class="card"><p class="none">화학물질 자료를 불러오지 못했습니다. ${h(e.message)}</p></div>`; return; } }
   M.p ? chem() : chems();
 }
 function rowsMs() {
@@ -558,8 +542,8 @@ function rowsMs() {
 }
 function chems() {
   const co = [...new Set(M.list.flatMap(p => p.co))].sort();
-  $('v-ms').innerHTML = `<div class="tools"><input id="ms-q" type="search" placeholder="제품명, 성분, CAS 번호" value="${h(M.q)}" aria-label="화학물질 검색"><select id="ms-co" aria-label="협력업체"><option value="">전체 업체</option>${co.map(c => `<option${c === M.co ? ' selected' : ''}>${h(c)}</option>`).join('')}</select></div>
-<section class="card"><h2>MSDS 관리대장<small>${M.list.length}개 · 경고표지 ${M.list.filter(p => p.st === 'ok').length}개</small></h2><table><thead><tr><th>제품명</th><th class="hide">협력업체</th><th class="hide">공종</th><th>성분</th><th>표지·관리요령</th></tr></thead><tbody id="ms-b">${rowsMs()}</tbody></table></section>`;
+  $('v-ms').innerHTML = `<div class="tools"><input id="ms-q" type="search" placeholder="제품명, 성분, CAS 번호" value="${h(M.q)}" aria-label="화학물질 검색"><select id="ms-co" aria-label="협력업체"><option value="">전체 업체</option>${co.map(c => `<option${c === M.co ? ' selected' : ''}>${h(c)}</option>`).join('')}</select></div>${M.warn ? `<p class="gap" style="padding-left:14px">${h(M.warn)}</p>` : ''}
+<section class="card"><h2>MSDS 관리대장<small>${M.list.length}개 · 경고표지 ${M.list.filter(p => 'ok none'.includes(p.st)).length}개</small></h2><table><thead><tr><th>제품명</th><th class="hide">협력업체</th><th class="hide">공종</th><th>성분</th><th>표지·관리요령</th></tr></thead><tbody id="ms-b">${rowsMs()}</tbody></table></section>`;
 }
 const lack = p => [['눈에 들어갔을 때', aidOf(p, '눈')], ['피부에 접촉했을 때', aidOf(p, '피부')], ['흡입했을 때', aidOf(p, '흡입')], ['먹었을 때', aidOf(p, '먹었을 때')], ['보호구', p.ppe.length], ['취급 주의사항', p.care.length]].filter(x => !x[1]).map(x => x[0]).join(', ');
 function chem() {
@@ -569,8 +553,8 @@ function chem() {
 <dl class="hc"><div><dt>협력업체 · 공종</dt><dd>${h(p.co.join(', '))} · ${h(p.job)}</dd></div><div><dt>MSDS 최종개정일</dt><dd>${h(p.rev.replace(/-/g, '.') || '–')}</dd></div>${p.use ? `<div><dt>용도</dt><dd>${h(p.use)}</dd></div>` : ''}${p.no ? `<div><dt>MSDS 번호</dt><dd>${h(p.no)}</dd></div>` : ''}</dl>
 ${p.comp ? `<table><thead><tr><th>성분</th><th>CAS No.</th><th>함유량</th><th class="hide">노출기준(TWA)</th><th>규제</th></tr></thead><tbody>${p.comp.map(c => `<tr><td>${h(c.n)}</td><td class="nw">${h(c.cas)}</td><td>${h(c.p.replace(/(\d)(?=\D*$)/, '$1%'))}</td><td class="hide">${h(c.w || '–')}</td><td>${c.r.map(r => `<span class="tag ${r === '특별관리' ? 'bad' : r === '관리대상' ? 'warn' : 'no'}">${REG[r]}</span>`).join(' ') || (c.x ? '노션에 없음' : '–')}</td></tr>`).join('')}</tbody></table>` : `<p class="none">노션에 성분 ${p.k}종이 있습니다. 견본에는 넣지 않았습니다.</p>`}
 <div class="row"><button class="btn" data-go="mnotion">노션에서 열기</button></div></section>
-${p.H ? '' : `<section class="card"><h2>경고표지 · 관리요령</h2><p>${{ link: '노션에 파일 대신 구글 드라이브 링크가 들어 있어 내용을 옮기지 못했습니다. PDF를 올리면 만들 수 있습니다.', old: '원본이 2006년 양식이라 그림문자와 유해·위험 문구가 없습니다. 공급자에게 최신 MSDS를 받으세요.' }[p.st] || '노션에 MSDS 원본 파일이 없습니다. 협력업체에서 받아 올리면 만들 수 있습니다.'}</p></section>`}
-${p.H ? `<section class="card"><h2>출력물 만들기</h2>${p.st === 'none' ? "<p>원본 MSDS의 유해성·위험성이 '해당없음' 또는 '자료없음'이라 경고표지에 넣을 문구가 없습니다. 관리요령만 만들 수 있습니다.</p>" : ''}<p class="ck">${p.st === 'none' ? '' : `<button class="btn" data-go="mk:label" aria-pressed="${M.mode === 'label'}">경고표지</button>`}<button class="btn" data-go="mk:guide" aria-pressed="${M.mode === 'guide'}">관리요령</button></p>
+${p.H ? '' : `<section class="card"><h2>경고표지 · 관리요령</h2><p>${{ new: '노션에 새로 올라온 제품입니다. 원본 PDF의 문구는 아직 옮기지 않아 출력할 수 없습니다. Claude에게 이 제품을 옮겨 달라고 하세요.', link: '노션에 파일 대신 구글 드라이브 링크가 들어 있어 내용을 옮기지 못했습니다. PDF를 올리면 만들 수 있습니다.', old: '원본이 2006년 양식이라 그림문자와 유해·위험 문구가 없습니다. 공급자에게 최신 MSDS를 받으세요.' }[p.st] || '노션에 MSDS 원본 파일이 없습니다. 협력업체에서 받아 올리면 만들 수 있습니다.'}</p></section>`}
+${p.H ? `<section class="card"><h2>출력물 만들기</h2><p class="ck"><button class="btn" data-go="mk:label" aria-pressed="${M.mode === 'label'}">경고표지</button> <button class="btn" data-go="mk:guide" aria-pressed="${M.mode === 'guide'}">관리요령</button></p>
 ${p.nt ? `<p class="gap" style="padding-left:14px;margin-top:12px">${h(p.nt)} 공급자에게 확인하세요.</p>` : ''}
 ${M.mode === 'guide' && lack(p) ? `<p class="gap" style="padding-left:14px;margin-top:12px">원본에서 옮기지 못한 칸: ${lack(p)}. 원본 MSDS를 보고 직접 적으세요.</p>` : ''}
 ${miss.length ? `<p class="gap" style="padding-left:14px;margin-top:12px">원본 MSDS의 그림문자가 문구와 맞지 않습니다. ${miss.map(i => PIC[i]).join(', ')} 그림문자가 빠진 것으로 보이니 공급자에게 확인하세요.</p>` : ''}
@@ -581,8 +565,9 @@ const picks = () => `<p class="lb">그림문자</p><div class="pk">${PIC.map((n,
 function edLabel() {
   const p = M.p, z = SIZE[M.size];
   return `<label class="lb" for="ms-size">붙일 용기 크기</label><select id="ms-size">${SIZE.map((s, i) => `<option value="${i}"${i === M.size ? ' selected' : ''}>${s.t} (A4에 ${s.n}장)</option>`).join('')}</select>
-${picks()}${z.mini ? '<p class="key">이 크기는 명칭, 그림문자, 신호어, 공급자 정보만 넣습니다.</p>' : `<p class="lb">유해·위험 문구 <b id="ms-hn">${M.H.length}</b>개 선택 / 원본 ${p.H.length}개</p>${p.H.map(([c, t]) => `<label class="pp"><input type="checkbox" data-h="${c}"${M.H.includes(c) ? ' checked' : ''}><span>${h(t)} <b>${c}</b></span></label>`).join('')}<div class="row"><button type="button" class="btn" data-go="hall">원본 문구 모두 넣기</button></div><p class="lb">예방조치 문구 <b id="ms-n">${M.P.length}</b>개 선택</p>${Object.entries(p.P).map(([k, L]) => `<p class="lb"><b>${k}</b></p>${L.map(([c, t]) => `<label class="pp"><input type="checkbox" data-p="${c}"${M.P.includes(c) ? ' checked' : ''}><span>${h(t)} <b>${c}</b></span></label>`).join('')}`).join('')}`}`;
+${picks()}${z.mini ? '<p class="key">이 크기는 명칭, 그림문자, 신호어, 공급자 정보만 넣습니다.</p>' : `${p.st === 'none' ? `<p class="key">원본 MSDS에 적힌 '${h(p.W[2])}'을 유해·위험 문구와 예방조치 문구 칸에 그대로 넣습니다.</p>` : `<p class="lb">유해·위험 문구 <b id="ms-hn">${M.H.length}</b>개 선택 / 원본 ${p.H.length}개</p>${p.H.map(([c, t]) => `<label class="pp"><input type="checkbox" data-h="${c}"${M.H.includes(c) ? ' checked' : ''}><span>${h(t)} <b>${c}</b></span></label>`).join('')}<div class="row"><button type="button" class="btn" data-go="hall">원본 문구 모두 넣기</button></div><p class="lb">예방조치 문구 <b id="ms-n">${M.P.length}</b>개 선택</p>${Object.entries(p.P).map(([k, L]) => `<p class="lb"><b>${k}</b></p>${L.map(([c, t]) => `<label class="pp"><input type="checkbox" data-p="${c}"${M.P.includes(c) ? ' checked' : ''}><span>${h(t)} <b>${c}</b></span></label>`).join('')}` + (!L.length && p.W[KS.indexOf(k) + 3] ? `<p class="key">${h(p.W[KS.indexOf(k) + 3])} (원본 표기)</p>` : '')).join('')}`}`}`;
 }
+const KS = ['예방', '대응', '저장', '폐기'];
 const PART = [['eff', '인체에 미치는 영향'], ['care', '취급 상 주의사항'], ['ppe', '착용할 보호구'], ['eye', '눈에 들어갔을 때'], ['skin', '피부에 접촉했을 때'], ['inh', '흡입했을 때'], ['ing', '먹었을 때'], ['acc', '화재·누출 시']];
 const edGuide = () => `${picks()}${PART.map(([k, t]) => `<label class="lb" for="ms-${k}">${t}</label><textarea id="ms-${k}" data-g="${k}" rows="2">${h(M.g[k])}</textarea>`).join('')}<label class="pp"><input type="checkbox" id="ms-acc-on"${M.acc ? ' checked' : ''}><span>화재·누출 칸 넣기</span></label>`;
 /* 출력 모양: 현장에서 쓰던 경고표지·관리요령 양식 */
@@ -599,7 +584,7 @@ function sheetMs() {
     const C = p.comp.map(c => `<p>${h(c.n)}(${h(c.cas)})</p>`), half = Math.ceil(C.length / 2);
     return `<div class="pg"><div class="lab gd" data-max="11" style="width:186mm;height:258mm"><table><colgroup><col style="width:25mm"><col style="width:42mm"><col style="width:42mm"><col style="width:38mm"><col></colgroup>
 <tr><td colspan="5" class="t">화학물질 작업 공정별 관리요령</td></tr><tr><td colspan="5" class="n">${h(p.ln)}</td></tr>
-<tr><td colspan="4"><div class="ps">${M.pic.length ? imgs(25) : '그림문자 해당없음'}</div></td><td class="sg">${h(p.sig)}</td></tr>
+<tr><td colspan="4"><div class="ps">${M.pic.length ? imgs(25) : '그림문자 ' + (p.W[0] || '해당없음')}</div></td><td class="sg">${h(p.sig)}</td></tr>
 <tr><td class="k">유해물질<br>명칭</td>${C.length > 1 ? `<td colspan="2">${C.slice(0, half).join('')}</td><td colspan="2">${C.slice(half).join('')}</td>` : `<td colspan="4">${C.join('')}</td>`}</tr>
 <tr><td class="k">인체에<br>미치는<br>영향</td><td colspan="4">${gl('eff')}</td></tr><tr><td class="k">취급 상<br>주의사항</td><td colspan="4">${gl('care')}</td></tr><tr><td class="k">착용할<br>보호구</td><td colspan="4">${gl('ppe')}</td></tr>
 <tr><td class="k" rowspan="4">응급조치<br>요령</td><td colspan="2" class="c">눈에 들어갔을 때</td><td colspan="2" class="c">피부에 접촉했을 때</td></tr><tr><td colspan="2">${gl('eye')}</td><td colspan="2">${gl('skin')}</td></tr>
@@ -607,16 +592,16 @@ function sheetMs() {
 ${M.acc ? `<tr><td class="k">화재·누출<br>시</td><td colspan="4">${gl('acc')}</td></tr>` : ''}<tr><td colspan="5" class="c">※ 기타 자세한 내용은 물질안전보건자료(MSDS) 참조</td></tr></table></div>
 <p class="ft">*산업안전보건법 시행규칙 제167조(물질안전보건자료를 게시하거나 갖추어 두는 방법)에 의해<br>건설공사 중 관리요령으로 MSDS 게시 대체*</p></div>`;
   }
-  const z = SIZE[M.size], w = (Math.sqrt(z.w * z.h / 40) * (z.n === 6 ? 1.02 : 1.12)).toFixed(1), H = p.H.filter(x => M.H.includes(x[0])).map(x => x[1]), G = Object.entries(p.P).map(([k, L]) => [k, L.filter(x => M.P.includes(x[0])).map(x => x[1])]).filter(x => x[1].length);
+  const z = SIZE[M.size], w = (Math.sqrt(z.w * z.h / 40) * (z.n === 6 ? 1.02 : 1.12)).toFixed(1), H = p.H.filter(x => M.H.includes(x[0])).map(x => x[1]), Z = p.st === 'none', G = Object.entries(p.P).map(([k, L]) => [k, L.length ? L.filter(x => M.P.includes(x[0])).map(x => x[1]) : p.W[KS.indexOf(k) + 3] ? [p.W[KS.indexOf(k) + 3]] : []]).filter(x => x[1].length);
   const sup = z.n === 6 ? `<p>${h(p.mk)} ${h(p.tel)}</p><p>${h(p.addr)}</p>` : `<p>${h(p.mk)}</p>${z.mini ? '' : `<p>${h(p.addr)}</p>`}<p>${h(p.tel)}</p>`;
   const one = `<div class="lab${z.n === 6 ? ' sm' : ''}" data-max="12" style="width:${z.w}mm;height:${z.h}mm"><table><colgroup><col style="width:19.5%"><col style="width:10%"><col></colgroup>
-<tr><td colspan="3" class="c">산업안전보건법 제115조에 의한 경고표지</td></tr><tr><td colspan="3" class="n">${h(p.ln)}</td></tr><tr><td colspan="3"><div class="ps">${imgs(w)}</div></td></tr><tr><td colspan="3" class="s">신호어 : ${h(p.sig)}</td></tr>
-${z.mini ? '' : `<tr><td colspan="2" class="v">유 해<br>위 험<br>문 구</td><td>${li(H)}</td></tr>${G.map(([k, L], i) => `<tr>${i ? '' : `<td rowspan="${G.length}" class="v">예 방<br>조 치<br>문 구</td>`}<td class="c b" style="padding-inline:0">${k}</td><td>${li(L)}</td></tr>`).join('')}`}
+<tr><td colspan="3" class="c">산업안전보건법 제115조에 의한 경고표지</td></tr><tr><td colspan="3" class="n">${h(p.ln)}</td></tr><tr><td colspan="3"><div class="ps">${M.pic.length ? imgs(w) : '그림문자 : ' + h(p.W[0] || '해당없음')}</div></td></tr><tr><td colspan="3" class="s">신호어 : ${h(p.sig)}</td></tr>
+${z.mini ? '' : `<tr><td colspan="2" class="v">유 해<br>위 험<br>문 구</td><td>${li(Z ? [p.W[2]] : H)}</td></tr>${G.map(([k, L], i) => `<tr>${i ? '' : `<td rowspan="${G.length}" class="v">예 방<br>조 치<br>문 구</td>`}<td class="c b" style="padding-inline:0">${k}</td><td>${li(L)}</td></tr>`).join('')}`}
 <tr><td class="c">공급업체${z.mini ? '' : '<br>주소 및 연락처'}</td><td colspan="2">${sup}</td></tr><tr><td colspan="3" class="c b">기타 자세한 사항은 물질안전보건자료(MSDS)를 참조하시오.</td></tr></table></div>`;
   return `<div class="pg gr">${one.repeat(z.n)}</div>`;
 }
 function chkP() { // 6개 선택 규칙
-  if (M.mode !== 'label' || SIZE[M.size].mini) return ''; const all = Object.values(M.p.P).flat(); if (!M.H.length) return '유해·위험 문구를 고르세요.'; if (M.P.length === all.length) return '';
+  if (M.mode !== 'label' || SIZE[M.size].mini || M.p.st === 'none') return ''; const all = Object.values(M.p.P).flat(); if (!M.H.length) return '유해·위험 문구를 고르세요.'; if (M.P.length === all.length) return '';
   const e = Object.entries(M.p.P).filter(([k, L]) => L.length && !L.some(x => M.P.includes(x[0]))).map(x => x[0]);
   return e.length ? e.join('·') + ' 문구를 1개 이상 고르세요.' : M.P.length < Math.min(6, all.length) ? '예방조치 문구를 6개 이상 고르세요.' : '';
 }
@@ -628,7 +613,7 @@ function preview() {
 }
 const docMs = () => `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${M.mode === 'label' ? '경고표지' : '관리요령'} ${h(M.p.n)}</title><style>body{margin:0}${MCSS}@media screen{body{background:#ccc;padding:8mm}.pg{margin:0 auto;padding:12mm;box-sizing:content-box}}</style></head><body>${sheetMs()}<script>${fitLabels.toString()}addEventListener('load',function(){fitLabels(document);setTimeout(function(){print()},300)})<\/script></body></html>`;
 Object.assign(ACT, {
-  chem: id => { const p = M.list.find(x => x.id === id) || null; Object.assign(M, { p, mode: p && p.st === 'none' ? 'guide' : 'label', size: 4, acc: true, H: p && p.H ? pickH(p) : [], pic: p && p.pic ? [...p.pic] : [], P: p && p.P ? pickP(p) : [], g: p && p.care ? { eff: bodyH(p).join('\n'), care: p.care.join('\n'), ppe: p.ppe.join('\n'), eye: aidOf(p, '눈'), skin: aidOf(p, '피부'), inh: aidOf(p, '흡입'), ing: aidOf(p, '먹었을 때'), acc: p.aid.filter(t => /^(화재|누출):/.test(t)).join('\n') } : {} }); ms(); scrollTo(0, 0); },
+  chem: id => { const p = M.list.find(x => x.id === id) || null; Object.assign(M, { p, mode: 'label', size: 4, acc: true, H: p && p.H ? pickH(p) : [], pic: p && p.pic ? [...p.pic] : [], P: p && p.P ? pickP(p) : [], g: p && p.care ? { eff: bodyH(p).join('\n'), care: p.care.join('\n'), ppe: p.ppe.join('\n'), eye: aidOf(p, '눈'), skin: aidOf(p, '피부'), inh: aidOf(p, '흡입'), ing: aidOf(p, '먹었을 때'), acc: p.aid.filter(t => /^(화재|누출):/.test(t)).join('\n') } : {} }); ms(); scrollTo(0, 0); },
   hall: () => { M.H = M.p.H.map(x => x[0]); $('v-ms').querySelectorAll('[data-h]').forEach(e => { e.checked = true; }); preview(); },
   mk: m => { M.mode = m; const y = scrollY; chem(); scrollTo(0, y); },
   mpic: (i, b) => { i = Number(i); M.pic = M.pic.includes(i) ? M.pic.filter(x => x !== i) : [...M.pic, i]; b.setAttribute('aria-pressed', M.pic.includes(i)); preview(); },
@@ -646,39 +631,13 @@ $('v-ms').addEventListener('input', e => { const t = e.target, D = t.dataset;
 addEventListener('resize', () => { if (S.tab === 'ms' && M.p && M.p.H) preview(); });
 
 /* ---------- 로그인 ---------- */
-function gate() { const on = !!store('cm-t') || !API; $('login').hidden = on; document.querySelector('nav').hidden = !on; ['home', 'cs', 'bp', 'ms'].forEach(k => $('v-' + k).hidden = !on || k !== S.tab); $('me').innerHTML = on && API ? h(store('cm-n')) + (store('cm-r') === 'admin' ? ' <button type="button" data-u="open">사용자 관리</button>' : '') + ' <button data-go="bye">로그아웃</button>' : ''; return on; }
-let chg = false;
-function mode(c) { chg = c; $('lnew').hidden = !c; $('lpt').textContent = c ? '지금 비밀번호' : '비밀번호'; $('lgo').textContent = c ? '비밀번호 바꾸고 로그인' : '로그인'; $('lsw').textContent = c ? '로그인으로 돌아가기' : '비밀번호 바꾸기'; }
-$('lsw').onclick = () => { $('err').hidden = true; mode(!chg); };
+function gate() { const on = !!store('cm-t') || !API; $('login').hidden = on; document.querySelector('nav').hidden = !on; ['home', 'cs', 'bp', 'ms'].forEach(k => $('v-' + k).hidden = !on || k !== S.tab); $('me').innerHTML = on && API ? h(store('cm-n')) + ' <button data-go="bye">로그아웃</button>' : ''; return on; }
 $('login').onsubmit = async e => {
   e.preventDefault(); $('lgo').disabled = true; $('err').hidden = true;
-  try {
-    if (chg && $('lp2').value.length < 7) throw new Error('새 비밀번호는 7자 이상으로 정하세요');
-    if (chg && $('lp2').value !== $('lp3').value) throw new Error('새 비밀번호 두 칸이 서로 다릅니다');
-    const r = chg ? await call('cs', 'changePw', $('lname').value, $('lpw').value, $('lp2').value) : await call('cs', 'login', $('lname').value, $('lpw').value);
-    if (r.first) { mode(true); $('lp2').focus(); throw new Error('처음 로그인했습니다. 앞으로 쓸 비밀번호를 정하세요'); }
-    if (r.setup) throw new Error('밀폐공간 관리 사이트에서 비밀번호를 먼저 정하세요'); store('cm-t', r.t); store('cm-n', r.name); store('cm-r', r.role || ''); $('lpw').value = $('lp2').value = $('lp3').value = ''; mode(false); if (gate()) load(); }
+  try { const r = await call('cs', 'login', $('lname').value, $('lpw').value); if (r.setup) throw new Error('밀폐공간 관리 사이트에서 비밀번호를 먼저 정하세요'); store('cm-t', r.t); store('cm-n', r.name); $('lpw').value = ''; if (gate()) load(); }
   catch (x) { $('err').textContent = x.message; $('err').hidden = false; }
   $('lgo').disabled = false;
 };
-/* ---------- 사용자 관리 (관리자만, 권한은 서버가 확인) ---------- */
-const uSay = (t, bad) => { $('umsg').hidden = !t; $('umsg').className = bad ? 'bad' : ''; $('umsg').innerHTML = t; };
-const uPw = r => `<b>${h(r.name)}</b> 님의 임시 비밀번호 <code>${h(r.pw)}</code><br>지금만 보입니다. 본인에게 직접 알려주세요. 처음 로그인할 때 새 비밀번호로 바꾸게 됩니다.`;
-let uAsk = '';
-async function uList() {
-  const L = await call('cs', 'users');
-  $('ulist').innerHTML = L.map(u => `<div class="urow"><span><b>${h(u.name)}</b><small>${u.role === 'admin' ? '관리자' : !u.on ? '사용 중지' : u.first ? '첫 로그인 전' : '사용 중'}</small></span>${u.role === 'admin' ? '' : `<span><button type="button" class="btn" data-u="reset" data-n="${h(u.name)}">비밀번호 초기화</button><button type="button" class="btn" data-u="${u.on ? 'off' : 'on'}" data-n="${h(u.name)}">${u.on ? '사용 중지' : '다시 사용'}</button></span>`}</div>`).join('');
-}
-const uTry = async f => { try { await f(); } catch (x) { if (x.code === 'login') $('users').close(); uSay(h(x.message), true); } };
-$('uadd').onsubmit = e => { e.preventDefault(); const b = $('uadd').querySelector('button'); b.disabled = true; uTry(async () => { const r = await call('cs', 'userAdd', $('uname').value); $('uname').value = ''; uSay(uPw(r)); await uList(); }).then(() => b.disabled = false); };
-document.addEventListener('click', e => {
-  const b = e.target.closest('[data-u]'); if (!b) return; const a = b.dataset.u, n = b.dataset.n;
-  if (a === 'close') { uSay(''); return $('users').close(); }
-  if (a === 'open') { uSay(''); $('ulist').textContent = '불러오는 중'; $('users').showModal(); return uTry(uList); }
-  if ((a === 'reset' || a === 'off') && uAsk !== a + n) { uAsk = a + n; b.textContent = '한 번 더 누르면 실행'; setTimeout(() => { if (uAsk === a + n) { uAsk = ''; if (b.isConnected) b.textContent = a === 'reset' ? '비밀번호 초기화' : '사용 중지'; } }, 4000); return; }
-  uAsk = ''; b.disabled = true;
-  uTry(async () => { if (a === 'reset') uSay(uPw(await call('cs', 'userReset', n))); else { await call('cs', 'userOn', n, a === 'on'); uSay(''); } await uList(); }).then(() => b.disabled = false);
-});
 const DEMO=null;
 $('sample').hidden = !!API;
 if (gate()) { show('home'); load(); }
