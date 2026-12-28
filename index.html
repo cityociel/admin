@@ -496,8 +496,8 @@ let M = { list: null, q: '', co: '', p: null };
 /* 유해·위험 문구로 볼 때 있어야 하는 그림문자. 겹치면 우선순위에 따라 하나만 둡니다. */
 function needPic(H) {
   const c = H.map(x => x[0]), has = re => c.some(x => re.test(x)), R = new Set();
-  if (has(/^H(20[0-5]|24[01])/)) R.add(1); if (has(/^H(22[0-8]|24[12]|25[0-2]|26[01])/)) R.add(2); if (has(/^H27[0-2]/)) R.add(3); if (has(/^H28[01]/)) R.add(4);
-  if (has(/^H(290|314|318)/)) R.add(5); if (has(/^H(300|301|310|311|330|331)/)) R.add(6); if (has(/^H(304|334|34[01]|35[01]|36[01]|37[0-3])/)) R.add(8); if (has(/^H(400|410|411)/)) R.add(9);
+  if (has(/^H(20[0-4]|24[01])/)) R.add(1); if (has(/^H(22[0234568]|24[12]|25[0-2]|26[01])/)) R.add(2); if (has(/^H27[0-2]/)) R.add(3); if (has(/^H28[01]/)) R.add(4);
+  if (has(/^H(290|314|318)/)) R.add(5); if (has(/^H(300|301|310|311|330|331)/)) R.add(6); if (has(/^H(304|305|334|34[01]|35[01]|36[01]|37[0-3])/)) R.add(8); if (has(/^H(400|410|411)/)) R.add(9);
   const ex = c.filter(x => /^H(302|312|332|315|317|319|335|336)/.test(x)).filter(x => !(R.has(6)) && !(R.has(5) && /31[59]/.test(x)) && !(c.includes('H334') && /31[579]/.test(x)));
   if (ex.length) R.add(7); return R;
 }
@@ -521,28 +521,42 @@ function pickH(p) {
 // 관리요령의 '인체에 미치는 영향': 사람 건강 문구만, 5개까지
 const bodyH = p => { const L = p.H.filter(x => /^H3/.test(x[0])), k = [...L].sort((a, b) => rankH(a[0]) - rankH(b[0])).slice(0, 5); return L.filter(x => k.includes(x)).map(x => x[1]); };
 const aidOf = (p, k) => p.aid.filter(t => t.startsWith(k + ':')).map(t => t.slice(k.length + 1).trim()).join('\n');
+/* 서버에서 받은 압축 목록을 풉니다. H·P는 코드와 공식 문구, s는 되풀이되는 글 모음입니다. */
+const RB = ['측정', '관리대상', '특별관리', '허용기준', '특수검진', '특수검진12'], PK = { 2: '예방', 3: '대응', 4: '저장', 5: '폐기' };
+const ST = { ok: ['출력 가능', 'ok'], none: ['표지 문구 없음', 'no'], nofile: ['원본 없음', 'warn'], link: ['원본 확인 필요', 'warn'], old: ['옛 양식', 'warn'] };
+function unpack(D) {
+  const s = i => D.s[i] || '', a = L => (L || []).map(s);
+  return D.l.map(p => { const G = { 예방: [], 대응: [], 저장: [], 폐기: [] }; (p.P || []).forEach(c => G[PK[c[1]]].push([c, D.P[c]]));
+    const q = { ...p, ln: p.ln || p.n, mk: s(p.mk), job: s(p.job), co: p.co || [], rev: p.rev || '', url: 'https://app.notion.com/p/' + p.u, sig: p.sig || '해당없음',
+      comp: (p.comp || []).map(c => ({ n: s(c[0]), cas: c[1], p: c[2], r: RB.filter((x, i) => c[3] & 1 << i), x: !!(c[3] & 64), w: c[4] })) };
+    if (p.st === 'ok' || p.st === 'none') Object.assign(q, { addr: s(p.addr), tel: p.tel || '', pic: p.pic || [], H: (p.H || []).map(c => [c, D.H[c]]), P: G, aid: a(p.aid), care: a(p.care), ppe: a(p.ppe) }); else { delete q.H; delete q.P; }
+    return q; });
+}
 async function ms() {
-  if (!M.list) { $('v-ms').innerHTML = '<p class="none">불러오는 중입니다.</p>'; try { M.list = await call('bp', 'adminChem'); } catch (e) { $('v-ms').innerHTML = `<div class="card"><p class="none">화학물질 자료를 불러오지 못했습니다. ${h(e.message)}</p></div>`; return; } }
+  if (!M.list) { $('v-ms').innerHTML = '<p class="none">불러오는 중입니다.</p>'; try { M.list = unpack(await call('bp', 'adminChem')); } catch (e) { $('v-ms').innerHTML = `<div class="card"><p class="none">화학물질 자료를 불러오지 못했습니다. ${h(e.message)}</p></div>`; return; } }
   M.p ? chem() : chems();
 }
 function rowsMs() {
   const q = M.q.trim().toLowerCase(), L = M.list.filter(p => (!M.co || p.co.includes(M.co)) && (!q || [p.n, p.mk, p.job, ...(p.comp || []).flatMap(c => [c.n, c.cas])].join(' ').toLowerCase().includes(q)));
-  return L.map(p => { const sp = (p.comp || []).some(c => c.r.includes('특별관리')); return `<tr><td><button class="nm" data-go="chem:${p.id}">${h(p.n)}</button><span class="kd">${h(p.mk)}</span></td><td class="hide">${h(p.co.join(', '))}</td><td class="hide">${h(p.job)}</td><td>${(p.comp ? p.comp.length : p.k)}종${sp ? '<br><span class="tag bad">특별관리</span>' : ''}</td><td><span class="tag ${p.H ? 'ok' : p.file ? 'no' : 'warn'}">${p.H ? '출력 가능' : p.file ? '문구 미입력' : '원본 없음'}</span></td></tr>`; }).join('') || '<tr><td colspan="5" class="none">찾는 제품이 없습니다.</td></tr>';
+  return L.map(p => { const sp = (p.comp || []).some(c => c.r.includes('특별관리')); return `<tr><td><button class="nm" data-go="chem:${p.id}">${h(p.n)}</button><span class="kd">${h(p.mk)}</span></td><td class="hide">${h(p.co.join(', '))}</td><td class="hide">${h(p.job)}</td><td>${(p.comp ? p.comp.length : p.k)}종${sp ? '<br><span class="tag bad">특별관리</span>' : ''}</td><td><span class="tag ${ST[p.st][1]}">${ST[p.st][0]}</span></td></tr>`; }).join('') || '<tr><td colspan="5" class="none">찾는 제품이 없습니다.</td></tr>';
 }
 function chems() {
   const co = [...new Set(M.list.flatMap(p => p.co))].sort();
   $('v-ms').innerHTML = `<div class="tools"><input id="ms-q" type="search" placeholder="제품명, 성분, CAS 번호" value="${h(M.q)}" aria-label="화학물질 검색"><select id="ms-co" aria-label="협력업체"><option value="">전체 업체</option>${co.map(c => `<option${c === M.co ? ' selected' : ''}>${h(c)}</option>`).join('')}</select></div>
-<section class="card"><h2>MSDS 관리대장<small>${M.list.length}개</small></h2><table><thead><tr><th>제품명</th><th class="hide">협력업체</th><th class="hide">공종</th><th>성분</th><th>표지·관리요령</th></tr></thead><tbody id="ms-b">${rowsMs()}</tbody></table></section>`;
+<section class="card"><h2>MSDS 관리대장<small>${M.list.length}개 · 경고표지 ${M.list.filter(p => p.st === 'ok').length}개</small></h2><table><thead><tr><th>제품명</th><th class="hide">협력업체</th><th class="hide">공종</th><th>성분</th><th>표지·관리요령</th></tr></thead><tbody id="ms-b">${rowsMs()}</tbody></table></section>`;
 }
+const lack = p => [['눈에 들어갔을 때', aidOf(p, '눈')], ['피부에 접촉했을 때', aidOf(p, '피부')], ['흡입했을 때', aidOf(p, '흡입')], ['먹었을 때', aidOf(p, '먹었을 때')], ['보호구', p.ppe.length], ['취급 주의사항', p.care.length]].filter(x => !x[1]).map(x => x[0]).join(', ');
 function chem() {
   const p = M.p, need = p.H ? needPic(p.H) : new Set(), miss = p.H ? [...need].filter(i => !p.pic.includes(i)) : [];
   $('v-ms').innerHTML = `<div class="tools"><button class="btn" data-go="chem:">← 목록</button></div>
 <section class="card"><h2>${h(p.n)}<small>${h(p.mk)}</small></h2>
-<dl class="hc"><div><dt>협력업체 · 공종</dt><dd>${h(p.co.join(', '))} · ${h(p.job)}</dd></div><div><dt>MSDS 최종개정일</dt><dd>${h(p.rev.replace(/-/g, '.'))}</dd></div>${p.use ? `<div><dt>용도</dt><dd>${h(p.use)}</dd></div><div><dt>MSDS 번호</dt><dd>${h(p.no)}</dd></div>` : ''}</dl>
-${p.comp ? `<table><thead><tr><th>성분</th><th>CAS No.</th><th>함유량</th><th class="hide">노출기준(TWA)</th><th>규제</th></tr></thead><tbody>${p.comp.map(c => `<tr><td>${h(c.n)}</td><td class="nw">${h(c.cas)}</td><td>${h(c.p)}%</td><td class="hide">${h(c.w || '–')}</td><td>${c.r.map(r => `<span class="tag ${r === '특별관리' ? 'bad' : r === '관리대상' ? 'warn' : 'no'}">${REG[r]}</span>`).join(' ') || '–'}</td></tr>`).join('')}</tbody></table>` : `<p class="none">노션에 성분 ${p.k}종이 있습니다. 견본에는 넣지 않았습니다.</p>`}
+<dl class="hc"><div><dt>협력업체 · 공종</dt><dd>${h(p.co.join(', '))} · ${h(p.job)}</dd></div><div><dt>MSDS 최종개정일</dt><dd>${h(p.rev.replace(/-/g, '.') || '–')}</dd></div>${p.use ? `<div><dt>용도</dt><dd>${h(p.use)}</dd></div>` : ''}${p.no ? `<div><dt>MSDS 번호</dt><dd>${h(p.no)}</dd></div>` : ''}</dl>
+${p.comp ? `<table><thead><tr><th>성분</th><th>CAS No.</th><th>함유량</th><th class="hide">노출기준(TWA)</th><th>규제</th></tr></thead><tbody>${p.comp.map(c => `<tr><td>${h(c.n)}</td><td class="nw">${h(c.cas)}</td><td>${h(c.p.replace(/(\d)(?=\D*$)/, '$1%'))}</td><td class="hide">${h(c.w || '–')}</td><td>${c.r.map(r => `<span class="tag ${r === '특별관리' ? 'bad' : r === '관리대상' ? 'warn' : 'no'}">${REG[r]}</span>`).join(' ') || (c.x ? '노션에 없음' : '–')}</td></tr>`).join('')}</tbody></table>` : `<p class="none">노션에 성분 ${p.k}종이 있습니다. 견본에는 넣지 않았습니다.</p>`}
 <div class="row"><button class="btn" data-go="mnotion">노션에서 열기</button></div></section>
-${p.H ? '' : `<section class="card"><h2>경고표지 · 관리요령</h2><p>${p.file ? '원본 MSDS는 있지만 그림문자와 유해·위험 문구를 아직 옮기지 않아 만들 수 없습니다.' : '노션에 MSDS 원본 파일이 없습니다. 협력업체에서 받아 올리면 만들 수 있습니다.'}</p></section>`}
-${p.H ? `<section class="card"><h2>출력물 만들기</h2><p class="ck"><button class="btn" data-go="mk:label" aria-pressed="${M.mode === 'label'}">경고표지</button><button class="btn" data-go="mk:guide" aria-pressed="${M.mode === 'guide'}">관리요령</button></p>
+${p.H ? '' : `<section class="card"><h2>경고표지 · 관리요령</h2><p>${{ link: '노션에 파일 대신 구글 드라이브 링크가 들어 있어 내용을 옮기지 못했습니다. PDF를 올리면 만들 수 있습니다.', old: '원본이 2006년 양식이라 그림문자와 유해·위험 문구가 없습니다. 공급자에게 최신 MSDS를 받으세요.' }[p.st] || '노션에 MSDS 원본 파일이 없습니다. 협력업체에서 받아 올리면 만들 수 있습니다.'}</p></section>`}
+${p.H ? `<section class="card"><h2>출력물 만들기</h2>${p.st === 'none' ? "<p>원본 MSDS의 유해성·위험성이 '해당없음' 또는 '자료없음'이라 경고표지에 넣을 문구가 없습니다. 관리요령만 만들 수 있습니다.</p>" : ''}<p class="ck">${p.st === 'none' ? '' : `<button class="btn" data-go="mk:label" aria-pressed="${M.mode === 'label'}">경고표지</button>`}<button class="btn" data-go="mk:guide" aria-pressed="${M.mode === 'guide'}">관리요령</button></p>
+${p.nt ? `<p class="gap" style="padding-left:14px;margin-top:12px">${h(p.nt)} 공급자에게 확인하세요.</p>` : ''}
+${M.mode === 'guide' && lack(p) ? `<p class="gap" style="padding-left:14px;margin-top:12px">원본에서 옮기지 못한 칸: ${lack(p)}. 원본 MSDS를 보고 직접 적으세요.</p>` : ''}
 ${miss.length ? `<p class="gap" style="padding-left:14px;margin-top:12px">원본 MSDS의 그림문자가 문구와 맞지 않습니다. ${miss.map(i => PIC[i]).join(', ')} 그림문자가 빠진 것으로 보이니 공급자에게 확인하세요.</p>` : ''}
 <div class="ed"><div>${M.mode === 'label' ? edLabel() : edGuide()}<div class="row"><button class="fill" data-go="mprint">출력</button></div><p class="key" id="mwarn" role="status"></p></div><div id="mpv"></div></div></section>` : ''}`;
   if (p.H) preview();
@@ -557,7 +571,7 @@ const PART = [['eff', '인체에 미치는 영향'], ['care', '취급 상 주의
 const edGuide = () => `${picks()}${PART.map(([k, t]) => `<label class="lb" for="ms-${k}">${t}</label><textarea id="ms-${k}" data-g="${k}" rows="2">${h(M.g[k])}</textarea>`).join('')}<label class="pp"><input type="checkbox" id="ms-acc-on"${M.acc ? ' checked' : ''}><span>화재·누출 칸 넣기</span></label>`;
 /* 출력 모양: 현장에서 쓰던 경고표지·관리요령 양식 */
 const MCSS = `@page{size:A4 portrait;margin:12mm}*{box-sizing:border-box}.pg{width:186mm;color:#000;background:#fff;font-family:"NanumGothic","나눔고딕","Malgun Gothic","Noto Sans CJK KR",sans-serif;word-break:keep-all;-webkit-print-color-adjust:exact;print-color-adjust:exact}.pg p{margin:0}.gr{display:flex;flex-wrap:wrap;gap:4mm}
-.lab{overflow:hidden;line-height:1.5;padding:.3mm}.lab table{border-collapse:collapse;width:100%;height:100%;table-layout:fixed}.lab td,.lab th{border:.35mm solid #000;padding:.25em .5em;text-align:left;vertical-align:middle;font-weight:400;overflow-wrap:anywhere}.lab .c{text-align:center}.lab .b{font-weight:700}.lab .n{font-size:2em;font-weight:700;line-height:1.25;text-align:center}.lab .s{font-size:1.5em;font-weight:700;text-align:center}.lab .v{font-size:1.5em;font-weight:700;text-align:center;line-height:1.7}.lab .ps{display:flex;justify-content:center;align-items:center}.lab img{display:block}.lab .o{padding-left:1.3em;text-indent:-1.3em}
+.lab{overflow:hidden;line-height:1.5;padding:.3mm}.lab table{border-collapse:collapse;width:100%;height:100%;table-layout:fixed}.lab td,.lab th{border:.35mm solid #000;padding:.25em .5em;text-align:left;vertical-align:middle;font-weight:400;overflow-wrap:anywhere}.lab .c{text-align:center}.lab .b{font-weight:700}.lab .n{font-size:2em;font-weight:700;line-height:1.25;text-align:center}.lab .s{font-size:1.5em;font-weight:700;text-align:center}.lab .v{font-size:1.5em;font-weight:700;text-align:center;line-height:1.7}.lab .ps{display:flex;flex-wrap:wrap;justify-content:center;align-items:center}.lab img{display:block}.lab .o{padding-left:1.3em;text-indent:-1.3em}
 .lab.sm{line-height:1.18}.lab.sm .n{font-size:1.5em}.lab.sm .s{font-size:1.25em}.lab.sm .v{font-size:1em;line-height:1.25}.lab.sm td{padding:.04em .4em}.gd .n{font-size:25pt}.gd .t{font-size:22pt;font-weight:700;color:#f00;text-align:center}.gd .k{font-weight:700;text-align:center;font-size:1.1em}.gd .sg{font-size:22pt;font-weight:700;text-align:center}.gd tr{break-inside:avoid}.ft{margin-top:2mm!important;text-align:center;font-weight:700;font-size:10.5pt}`;
 // 글자를 칸에 맞춥니다. 정한 크기에서 시작해 넘칠 때만 줄이고, 6pt보다 작아져야 하면 넘침으로 표시합니다.
 function fitLabels(root) { let bad = false, low = 99; root.querySelectorAll('.lab').forEach(e => { const t = e.firstElementChild; let s = Number(e.dataset.max || 12); for (; s >= 6; s -= .25) { e.style.fontSize = s + 'pt'; if (t.offsetHeight <= e.clientHeight - 1 && t.scrollWidth <= e.clientWidth) break; } if (s < 6) bad = true; low = Math.min(low, Math.max(s, 6)); }); return { bad, low }; }
@@ -569,7 +583,7 @@ function sheetMs() {
     const C = p.comp.map(c => `<p>${h(c.n)}(${h(c.cas)})</p>`), half = Math.ceil(C.length / 2);
     return `<div class="pg"><div class="lab gd" data-max="11" style="width:186mm;height:258mm"><table><colgroup><col style="width:25mm"><col style="width:42mm"><col style="width:42mm"><col style="width:38mm"><col></colgroup>
 <tr><td colspan="5" class="t">화학물질 작업 공정별 관리요령</td></tr><tr><td colspan="5" class="n">${h(p.ln)}</td></tr>
-<tr><td colspan="4"><div class="ps">${imgs(25)}</div></td><td class="sg">${h(p.sig)}</td></tr>
+<tr><td colspan="4"><div class="ps">${M.pic.length ? imgs(25) : '그림문자 해당없음'}</div></td><td class="sg">${h(p.sig)}</td></tr>
 <tr><td class="k">유해물질<br>명칭</td>${C.length > 1 ? `<td colspan="2">${C.slice(0, half).join('')}</td><td colspan="2">${C.slice(half).join('')}</td>` : `<td colspan="4">${C.join('')}</td>`}</tr>
 <tr><td class="k">인체에<br>미치는<br>영향</td><td colspan="4">${gl('eff')}</td></tr><tr><td class="k">취급 상<br>주의사항</td><td colspan="4">${gl('care')}</td></tr><tr><td class="k">착용할<br>보호구</td><td colspan="4">${gl('ppe')}</td></tr>
 <tr><td class="k" rowspan="4">응급조치<br>요령</td><td colspan="2" class="c">눈에 들어갔을 때</td><td colspan="2" class="c">피부에 접촉했을 때</td></tr><tr><td colspan="2">${gl('eye')}</td><td colspan="2">${gl('skin')}</td></tr>
@@ -593,12 +607,12 @@ function chkP() { // 6개 선택 규칙
 function preview() {
   const b = $('mpv'), r = b.shadowRoot || b.attachShadow({ mode: 'open' }), k = Math.min(1, b.clientWidth / 794);
   r.innerHTML = `<style>${MCSS}.z{zoom:${k}}.pp{background:#fff;padding:12mm;width:210mm;min-height:297mm;outline:1px solid #999}</style><div class="z"><div class="pp">${sheetMs()}</div></div>`;
-  const f = fitLabels(r), e = chkP() || (!M.pic.length ? '그림문자를 고르세요.' : '') || (f.bad ? '문구가 넘칩니다. 문구를 줄이거나 더 큰 용기 크기를 고르세요.' : '');
+  const f = fitLabels(r), e = chkP() || (M.mode === 'label' && !M.pic.length && needPic(M.p.H).size ? '그림문자를 고르세요.' : '') || (f.bad ? '문구가 넘칩니다. 문구를 줄이거나 더 큰 용기 크기를 고르세요.' : '');
   M.err = e; const small = !e && f.low < (M.mode === 'label' ? 7 : 9); $('mwarn').textContent = e || (small ? '글자가 약 ' + f.low + 'pt로 작습니다. ' + (M.mode === 'label' ? '더 큰 표지를 권합니다.' : '문구를 줄이면 커집니다.') : ''); if ($('ms-n')) $('ms-n').textContent = M.P.length; if ($('ms-hn')) $('ms-hn').textContent = M.H.length;
 }
 const docMs = () => `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${M.mode === 'label' ? '경고표지' : '관리요령'} ${h(M.p.n)}</title><style>body{margin:0}${MCSS}@media screen{body{background:#ccc;padding:8mm}.pg{margin:0 auto;padding:12mm;box-sizing:content-box}}</style></head><body>${sheetMs()}<script>${fitLabels.toString()}addEventListener('load',function(){fitLabels(document);setTimeout(function(){print()},300)})<\/script></body></html>`;
 Object.assign(ACT, {
-  chem: id => { const p = M.list.find(x => x.id === id) || null; Object.assign(M, { p, mode: 'label', size: 4, acc: true, H: p && p.H ? pickH(p) : [], pic: p && p.pic ? [...p.pic] : [], P: p && p.P ? pickP(p) : [], g: p && p.care ? { eff: bodyH(p).join('\n'), care: p.care.join('\n'), ppe: p.ppe.join('\n'), eye: aidOf(p, '눈'), skin: aidOf(p, '피부'), inh: aidOf(p, '흡입'), ing: aidOf(p, '먹었을 때'), acc: p.aid.filter(t => /^(화재|누출):/.test(t)).join('\n') } : {} }); ms(); scrollTo(0, 0); },
+  chem: id => { const p = M.list.find(x => x.id === id) || null; Object.assign(M, { p, mode: p && p.st === 'none' ? 'guide' : 'label', size: 4, acc: true, H: p && p.H ? pickH(p) : [], pic: p && p.pic ? [...p.pic] : [], P: p && p.P ? pickP(p) : [], g: p && p.care ? { eff: bodyH(p).join('\n'), care: p.care.join('\n'), ppe: p.ppe.join('\n'), eye: aidOf(p, '눈'), skin: aidOf(p, '피부'), inh: aidOf(p, '흡입'), ing: aidOf(p, '먹었을 때'), acc: p.aid.filter(t => /^(화재|누출):/.test(t)).join('\n') } : {} }); ms(); scrollTo(0, 0); },
   hall: () => { M.H = M.p.H.map(x => x[0]); $('v-ms').querySelectorAll('[data-h]').forEach(e => { e.checked = true; }); preview(); },
   mk: m => { M.mode = m; const y = scrollY; chem(); scrollTo(0, y); },
   mpic: (i, b) => { i = Number(i); M.pic = M.pic.includes(i) ? M.pic.filter(x => x !== i) : [...M.pic, i]; b.setAttribute('aria-pressed', M.pic.includes(i)); preview(); },
