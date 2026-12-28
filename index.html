@@ -367,6 +367,22 @@ const WX = {
   heat: { n: '온열질환', act: '물 자주 마시기, 낮 12시~오후 5시 옥외작업 줄이기, 어지럽거나 메스꺼우면 바로 쉬기. 의식이 없으면 즉시 119, 음료는 먹이지 않기', S: ['없음', '어지럽거나 머리가 아프다', '메스껍거나 토했다', '땀이 많이 나고 힘이 없다', '팔·다리·배에 쥐가 난다', '발이나 발목이 부었다', '!땀이 나지 않고 피부가 뜨겁다', '!말이 어눌하거나 의식이 흐려진다'] },
   cold: { n: '한랭질환', act: '옷 3겹 이상과 모자·보온장갑·방수신발, 따뜻한 물과 휴식, 작업 전 스트레칭. 심하게 떨리거나 피부가 하얗게 변하면 바로 알리고, 동상 부위는 문지르지 않기', S: ['없음', '몸이 떨리고 기운이 없다', '손발·귀·코가 따끔거리거나 저리고 창백해진다', '피부가 붉게 변하고 부어오른다', '!말이 어눌해지거나 걸음이 비틀거린다', '!의식이 흐려진다', '!한쪽 팔·다리에 힘이 빠지거나 저리다', '!가슴이 조이듯 아프거나 답답하다', '!갑자기 심한 두통이나 어지러움이 있다'] }
 };
+// 검진 결과와 관계없이 고를 수 있는 건강관리 안내
+const GEN = [
+  ['g-life', '정기 건강상담', '규칙적인 운동과 충분한 수면, 다음 건강검진 받기, 몸이 불편하면 바로 알리기', ['오늘 몸이 불편한 곳', '현재 먹는 약']],
+  ['g-msd', '근골격계질환 예방', '작업 전과 작업 중 스트레칭, 무거운 물건은 장비를 쓰거나 2명 이상이 옮기기, 통증이 계속되면 알리기', ['허리·어깨·무릎 통증', '손이나 팔 저림']],
+  ['g-cv', '뇌심혈관질환 예방', '금연, 절주, 싱겁게 먹기, 작업 전 혈압 측정. 가슴 통증, 한쪽 마비, 말 어눌함이 있으면 즉시 119', ['현재 흡연', '가슴 통증이나 두근거림']],
+  ['g-rest', '수면·피로 관리', '충분한 수면, 휴식시간 지키기, 졸리거나 어지러우면 고소작업 전에 알리기', ['최근 잠을 잘 못 잠']]
+].map(([k, name, act, Q]) => ({ k, name, act, Q }));
+// 근로자 상태 예시 문구. 고른 소견에 맞는 문구가 먼저 나옵니다. ○는 근로자의 답으로 바꿔 적습니다.
+const EX = {
+  noise: ['귀마개가 답답해서 가끔 뺀다고 함'], ear: ['전화 통화할 때 잘 안 들린다고 함'], lung: ['계단을 오르면 숨이 차다고 함'], grip: ['진동공구를 하루 ○시간 쓴다고 함'],
+  hbp: ['혈압약을 매일 먹는다고 함', '혈압약을 가끔 거른다고 함'], dm: ['당뇨약을 매일 먹는다고 함', '아침을 자주 거른다고 함'], lipid: ['약은 먹지 않고 식사를 조절 중이라고 함'], liver: ['술은 일주일에 ○번 마신다고 함'], circ: ['가슴 통증이나 두근거림은 없다고 함'],
+  'g-life': ['먹는 약은 없다고 함'], 'g-msd': ['○ 통증이 ○일 전부터 있다고 함'], 'g-cv': ['담배는 하루 ○개비 피운다고 함', '술은 일주일에 ○번 마신다고 함'], 'g-rest': ['하루 ○시간 정도 잔다고 함'],
+  heat: ['물은 자주 마시고 있다고 함'], cold: ['핫팩과 보온장갑을 쓰고 있다고 함']
+};
+const examples = () => [...new Set([...C.items.flatMap(o => EX[o.k] || []), ...Object.keys(C.wx).flatMap(t => EX[t]), '특별히 불편한 곳은 없다고 함', '병원 진료를 ○월에 받았다고 함', '작업 중 ○할 때 힘들다고 함'])].slice(0, 7);
+const blank = () => { if (!/○/.test(C.text)) return false; toast('근로자 상태의 ○를 실제 답으로 바꿔 주세요'); if (!locked()) $('c-text').focus(); return true; };
 let C = null; // 지금 쓰는 상담일지
 const info = w => w.notion || { kinds: [] };
 const fromDic = (k, src) => { const d = DIC.find(x => x.k === k); return { k: d.k, g: d.g, Q: d.Q, name: d.n, grade: '', act: d.act, raw: '', src }; };
@@ -415,13 +431,14 @@ ${locked() ? '<p class="lock">서명을 받아 내용이 잠겼습니다. <butto
 <fieldset${dis}><legend>1. 소견과 안내</legend><p class="key">결과지 문구를 읽어 채웠습니다. 고치거나 뺄 수 있습니다.</p>
 ${C.items.map((o, i) => `<div class="tp"><div class="th"><input id="n-${i}" data-n="${i}" value="${h(o.name)}" aria-label="소견"><span class="tag ${/^D1|^C1/.test(o.grade) ? 'bad' : o.grade ? 'warn' : 'no'}">${h(o.grade || o.src || '추가')}</span><button type="button" class="btn" data-go="idel:${i}">빼기</button></div>
 <label for="a-${i}">안내 내용${o.own ? ' <em>결과지 문구</em>' : o.k ? ' <em>기본 문구</em>' : ''}</label><textarea id="a-${i}" data-a="${i}" rows="2" placeholder="처음 보는 소견입니다. 안내할 내용을 적어 주세요."${o.act ? '' : ' class="need"'}>${h(o.act)}</textarea>
-${o.Q.map((s, j) => { const k = o.k + j, a = C.A[k]; return `<div class="qa"><span>${h(s)}</span><button type="button" class="btn" data-go="ans:${k}:예" aria-pressed="${a === '예'}">예</button><button type="button" class="btn" data-go="ans:${k}:아니요" aria-pressed="${a === '아니요'}">아니요</button></div>`; }).join('')}</div>`).join('') || '<p class="none">상담할 소견이 없습니다. 아래에서 추가하세요.</p>'}
+${o.Q.map((s, j) => { const k = o.k + j, a = C.A[k]; return `<div class="qa"><span>${h(s)}</span><button type="button" class="btn" data-go="ans:${k}:예" aria-pressed="${a === '예'}">예</button><button type="button" class="btn" data-go="ans:${k}:아니요" aria-pressed="${a === '아니요'}">아니요</button></div>`; }).join('')}</div>`).join('') || `<p class="none">${x.special || x.general ? '결과지에서 상담할 소견을 찾지 못했습니다.' : '검진 기록이 없습니다.'} 아래에서 하나 이상 골라 주세요.</p>`}
+<p class="lb">건강관리 안내 (검진 결과와 관계없이 누구나 고를 수 있습니다)</p><p class="ck">${GEN.map(d => `<button type="button" class="btn" data-go="gen:${d.k}" aria-pressed="${C.items.some(o => o.k === d.k)}">${d.name}</button>`).join('')}</p>
 <div class="addf"><input id="c-add" list="c-dic" placeholder="소견 추가 (예: 요산 증가)" aria-label="추가할 소견"><datalist id="c-dic">${DIC.map(d => `<option value="${d.n}">`).join('')}</datalist><button type="button" class="btn" data-go="iadd">추가</button></div>
 <p class="lb">계절 질환</p><p class="ck">${Object.keys(WX).map(t => `<button type="button" class="btn" data-go="wx:${t}" aria-pressed="${!!C.wx[t]}">${WX[t].n}</button>`).join('')}</p>
 ${Object.keys(C.wx).map(t => `<p class="lb">${WX[t].n} · 지금 느끼는 증상</p><p class="ck">${WX[t].S.map((s, i) => `<button type="button" class="btn" data-go="sym:${t}:${i}" aria-pressed="${C.wx[t].includes(s)}">${h(s.replace('!', ''))}</button>`).join('')}</p>`).join('')}
 ${danger ? '<p class="stop" role="alert">위험 증상입니다. 바로 작업을 멈추고 119에 신고하세요.</p>' : ''}
 </fieldset>
-<fieldset${dis}><legend>2. 상담 기록</legend><label for="c-bp">혈압 (다시 쟀으면 고쳐 주세요)</label><textarea id="c-bp" rows="1" placeholder="이번 주 측정값이 없습니다. 직접 적어 주세요.">${h(C.bp)}</textarea><label for="c-text">근로자 상태</label>${said().length ? `<p class="said">${said().map(h).join('<br>')}</p>` : ''}<textarea id="c-text" rows="2" placeholder="근로자가 한 말을 적어 주세요. 위에서 누른 답은 자동으로 들어갑니다.">${h(C.text)}</textarea><label for="c-next">후속조치</label><textarea id="c-next" rows="2" placeholder="재측정, 보호구 교체, 진료 안내 등">${h(C.next)}</textarea></fieldset>
+<fieldset${dis}><legend>2. 상담 기록</legend><label for="c-bp">혈압 (다시 쟀으면 고쳐 주세요)</label><textarea id="c-bp" rows="1" placeholder="이번 주 측정값이 없습니다. 직접 적어 주세요.">${h(C.bp)}</textarea><label for="c-text">근로자 상태</label>${said().length ? `<p class="said">${said().map(h).join('<br>')}</p>` : ''}<textarea id="c-text" rows="2" placeholder="근로자가 한 말을 적어 주세요. 위에서 누른 답은 자동으로 들어갑니다.">${h(C.text)}</textarea><p class="lb">예시 문구 (근로자에게 물어본 뒤 맞는 것을 누르면 위 칸에 들어갑니다)</p><p class="ck">${examples().map(t => `<button type="button" class="btn" data-go="ex:${h(t)}">${h(t)}</button>`).join('')}</p><label for="c-next">후속조치</label><textarea id="c-next" rows="2" placeholder="재측정, 보호구 교체, 진료 안내 등">${h(C.next)}</textarea></fieldset>
 <fieldset><legend>3. 확인과 서명</legend><p class="ok">본인(<b> ${h(w.name)} </b>)은 ${h(okText())}</p>
 <div class="sg">${[['w', '근로자 서명'], ['m', '보건관리자']].map(([i, l]) => `<div><p><b>${l}</b><button type="button" class="btn" data-go="sclear:${i}">지우기</button></p><canvas id="sg-${i}" width="800" height="300" aria-label="${l} 칸" tabindex="0"></canvas></div>`).join('')}</div><p class="key">손가락, 펜, 마우스로 칸 안에 서명합니다.</p></fieldset>
 <div class="row"><button class="fill" data-go="print">출력</button><button class="btn" data-go="csave">노션에 등록</button><button class="btn" data-go="view">미리보기</button></div><p class="key" id="sv">${C.saved ? '등록했습니다. ' : ''}서명 전에 출력하면 서명 칸이 비어 종이에 직접 받을 수 있습니다.</p><div id="pv"></div></section>`;
@@ -433,14 +450,14 @@ function said() {
   return [...Object.keys(C.wx).filter(t => C.wx[t].length).map(t => WX[t].n + ' 증상: ' + C.wx[t].map(s => s.replace('!', '')).join(', ')), Q.join(' / ')].filter(Boolean);
 }
 const any = () => C.items.length || Object.keys(C.wx).length;
-const okText = () => { const J = C.items.some(o => o.g === 'job'), O = C.items.some(o => o.g !== 'job');
-  return '위 검진 소견과 안내 내용에 대한 설명을 들었으며, ' + [J ? '보호구를 착용하고 추적검사를 받겠습니다' : '', O ? '처방받은 약은 거르지 않고 복용하며 건강관리를 하겠습니다' : ''].filter(Boolean).join('. 또한 ') + (J || O ? '.' : '이상 증상이 있으면 즉시 작업을 멈추고 알리겠습니다.'); };
+const okText = () => { const J = C.items.some(o => o.g === 'job'), O = C.items.some(o => o.g === 'own');
+  return '위 ' + (J || O ? '검진 소견과 ' : '') + '안내 내용에 대한 설명을 들었으며, ' + [J ? '보호구를 착용하고 추적검사를 받겠습니다' : '', O ? '처방받은 약은 거르지 않고 복용하며 건강관리를 하겠습니다' : ''].filter(Boolean).join('. 또한 ') + (J || O ? '.' : '이상 증상이 있으면 즉시 작업을 멈추고 알리겠습니다.'); };
 function pad(i) {
   const c = $('sg-' + i), g = c.getContext('2d'); let on = false, moved = false;
   g.lineWidth = 6; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#111';
   if (C.sign[i]) { const m = new Image(); m.onload = () => g.drawImage(m, 0, 0); m.src = C.sign[i]; }
   const at = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height]; };
-  c.onpointerdown = e => { if (!any()) return toast('상담할 소견을 먼저 추가하세요'); const e0 = C.items.find(o => !o.act.trim()); if (e0) return toast(e0.name + ' 안내 내용을 먼저 적어 주세요'); on = true; moved = false; try { c.setPointerCapture(e.pointerId); } catch (x) {} g.beginPath(); g.moveTo(...at(e)); e.preventDefault(); };
+  c.onpointerdown = e => { if (!any()) return toast('소견이나 안내를 하나 이상 골라 주세요'); const e0 = C.items.find(o => !o.act.trim()); if (e0) return toast(e0.name + ' 안내 내용을 먼저 적어 주세요'); if (blank()) return; on = true; moved = false; try { c.setPointerCapture(e.pointerId); } catch (x) {} g.beginPath(); g.moveTo(...at(e)); e.preventDefault(); };
   c.onpointermove = e => { if (!on) return; moved = true; g.lineTo(...at(e)); g.stroke(); };
   c.onpointerup = c.onpointercancel = () => { if (!on) return; on = false; if (!moved) return; const first = !locked(); C.sign[i] = c.toDataURL('image/png'); if (first) { const y = scrollY; card(); scrollTo(0, y); } };
 }
@@ -473,21 +490,25 @@ Object.assign(ACT, {
   idel: i => { C.items.splice(i, 1); keep(); },
   iadd: () => { const v = $('c-add').value.trim(); if (!v) return $('c-add').focus(); const d = DIC.find(x => x.n === v) || DIC.find(x => x.re.test(v)); if (C.items.some(o => o.name === v)) return toast('이미 있는 소견입니다');
     C.items.push(d ? { ...fromDic(d.k, '추가'), name: v } : { k: '', g: 'own', Q: [], name: v, grade: '', act: MEM[v] || '', raw: '', src: '추가' }); keep(); if (!d && !MEM[v]) $('a-' + (C.items.length - 1)).focus(); },
+  gen: k => { const i = C.items.findIndex(o => o.k === k), d = GEN.find(g => g.k === k); if (i >= 0) C.items.splice(i, 1); else C.items.push({ ...d, g: 'gen', grade: '', raw: '', src: '안내' }); keep(); },
+  ex: t => { const L = C.text.split('\n').filter(Boolean); if (!L.includes(t)) C.text = [...L, t].join('\n'); keep(); const a = $('c-text'), i = C.text.indexOf('○'); a.focus({ preventScroll: true }); if (i >= 0) a.setSelectionRange(i, i + 1); },
   wx: t => { if (C.wx[t]) delete C.wx[t]; else C.wx[t] = []; keep(); },
   sym: v => { const [t, i] = v.split(':'), s = WX[t].S[i], a = C.wx[t]; C.wx[t] = a.includes(s) ? a.filter(y => y !== s) : s === '없음' ? [s] : [...a.filter(y => y !== '없음'), s]; keep(); },
   ans: v => { const [k, a] = v.split(':'); C.A[k] = C.A[k] === a ? '' : a; keep(); },
   unlock: () => { C.sign = { w: '', m: '' }; keep(); },
   sclear: i => { C.sign[i] = ''; keep(); },
-  view: () => { const p = $('pv'); if (p.shadowRoot && p.dataset.on) { p.dataset.on = ''; p.shadowRoot.innerHTML = ''; return; } if (!any()) return toast('상담할 소견을 먼저 추가하세요');
+  view: () => { const p = $('pv'); if (p.shadowRoot && p.dataset.on) { p.dataset.on = ''; p.shadowRoot.innerHTML = ''; return; } if (!any()) return toast('소견이나 안내를 하나 이상 골라 주세요');
     const r = p.shadowRoot || p.attachShadow({ mode: 'open' }), k = Math.min(1, p.clientWidth / 800); p.dataset.on = '1'; r.innerHTML = `<style>${PCSS}.z{zoom:${k}}.sh{margin:12px auto;outline:1px solid #999;padding:14mm 15mm;width:210mm}</style><div class="z">${sheets()}</div>`; p.scrollIntoView({ block: 'start' }); },
   print: async () => {
-    if (!any()) return toast('상담할 소견을 먼저 추가하세요');
+    if (!any()) return toast('소견이나 안내를 하나 이상 골라 주세요');
     const e = C.items.findIndex(o => !o.act.trim()); if (e >= 0) { if (!locked()) $('a-' + e).focus(); return toast(C.items[e].name + ' 안내 내용을 적어 주세요'); }
+    if (blank()) return;
     await out(printDoc(), '건강상담일지_' + C.w.name);
   },
   csave: async (v, b) => {
-    if (!any()) return toast('상담할 소견을 먼저 추가하세요');
+    if (!any()) return toast('소견이나 안내를 하나 이상 골라 주세요');
     if (!C.sign.w || !C.sign.m) return toast('서명을 두 칸 모두 받아 주세요');
+    if (blank()) return;
     b.disabled = true;
     try { await call('bp', 'adminCounsel', C.co, C.w.name, talkText(), C.next); C.saved = true; await loadBp(S.bp.week); keep(); toast(API ? '노션 건강상담 이력에 등록했습니다' : '견본에서만 등록됩니다'); } catch (e) { b.disabled = false; toast(e.message); }
   }
