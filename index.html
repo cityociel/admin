@@ -247,7 +247,7 @@ function bp() {
   const B = S.bp; if (!B) { $('v-bp').innerHTML = fail('bp'); return; }
   const C = B.companies.filter(c => !S.co || c.name === S.co), now0 = B.week === B.weeks[0].id, n = now0 ? 5 : 4;
   $('v-bp').innerHTML = `<div class="tools"><select id="week" aria-label="측정한 주">${B.weeks.map(w => `<option value="${w.id}"${w.id === B.week ? ' selected' : ''}>${h(w.label)} ${md(w.id)}~${md(add(w.id, 6))}</option>`).join('')}</select>
-<select id="co" aria-label="업체"><option value="">전체 업체</option>${B.companies.map(c => `<option${c.name === S.co ? ' selected' : ''}>${h(c.name)}</option>`).join('')}</select><span class="sp"></span><button class="btn" data-go="reload">새로 고침</button></div>
+<select id="co" aria-label="업체"><option value="">전체 업체</option>${B.companies.map(c => `<option${c.name === S.co ? ' selected' : ''}>${h(c.name)}</option>`).join('')}</select><span class="sp"></span><button class="btn" data-go="reread">사진 다시 읽기</button><button class="btn" data-go="reload">새로 고침</button></div>
 <section class="card"><h2>취약근로자 ${C.reduce((k, c) => k + c.workers.length, 0)}명<small>이름을 누르면 날짜별 혈압</small></h2>
 <table class="vw"><thead><tr><th>성명</th>${now0 ? '<th class="hide">출근</th>' : ''}<th>구분</th><th>검진 결과</th><th>최고 혈압</th></tr></thead><tbody>${C.map(c => `<tr class="co"><td colspan="${n}">${h(c.name)} <small>${c.workers.length}명</small></td></tr>` + (c.workers.map(w => { const k = c.name + '|' + w.name, top = worst(w);
       return `<tr><td><button class="nm" data-go="w:${h(k)}" aria-expanded="${S.open === k}">${h(w.name)}</button><span class="kd">${h(w.job)}</span></td>${now0 ? `<td class="hide"><span class="tag ${came(w)[1]}">${came(w)[0]}</span></td>` : ''}<td>${kinds(w)}</td><td>${exams(w)}</td><td>${top ? over(top) ? `<span class="tag bad">${top.high}/${top.low}</span>` : top.high + '/' + top.low : '–'}</td></tr>` + (S.open === k ? detail(c, w, k, n) : ''); }).join('') || `<tr><td colspan="${n}" class="none">등록된 근로자가 없습니다.</td></tr>`)).join('')}</tbody></table></section>`;
@@ -296,6 +296,16 @@ const ACT = {
   reload: () => load().then(() => toast('새로 고쳤습니다')),
   nopen: () => toast('연결하면 노션의 근로자 이력정보가 열립니다'),
   pics: async () => { const { c, n } = cur(), k = S.open + S.bp.week; try { S.pics[k] = await call('bp', 'adminPhotos', c, S.bp.week, n); draw(); } catch (e) { toast(e.message); } },
+  // 용지와 촬영일시 없는 측정 사진 중 아직 못 읽은 것을 한 장씩 다시 읽습니다.
+  reread: async (v, b) => {
+    const skip = []; let ok = 0; b.disabled = true; b.textContent = '읽는 중';
+    try {
+      for (;;) { const r = await call('bp', 'adminReread', skip); if (!r.id) break; skip.push(r.id); if (r.ok) ok++; b.textContent = `읽는 중 ${skip.length}/${skip.length + r.left}`; if (!r.left) break; }
+      if (skip.length) { await loadBp(S.bp.week); }
+      toast(!skip.length ? '다시 읽을 사진이 없습니다' : ok + '장 읽음' + (skip.length > ok ? ' · ' + (skip.length - ok) + '장은 직접 확인' : ''));
+    } catch (e) { toast(e.message); }
+    draw(); b.disabled = false; b.textContent = '사진 다시 읽기';
+  },
   hide: async (v, b) => {
     if (Date.now() - sure > 4000) { sure = Date.now(); b.textContent = '한 번 더 누르면 제외'; return; }
     const { c, n } = cur(); try { await call('bp', 'hideWorker', c, n); S.open = ''; await loadBp(S.bp.week); draw(); toast(n + ' 제외했습니다'); } catch (e) { toast(e.message); }
