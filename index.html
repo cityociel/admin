@@ -66,7 +66,7 @@ dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);co
 @media(max-width:1000px){.cw h2 small{display:none}}
 @media(max-width:820px){.cw{grid-template-columns:minmax(0,1fr);gap:0}}
 @media(max-width:600px){}
-.ex{display:flex;gap:8px;margin:2px 0;font-size:15px}.ex i{flex:none;width:3.1em;font-style:normal;font-size:13px;color:var(--sub);line-height:26px}.vw td{vertical-align:top}
+.ex{display:flex;gap:8px;margin:2px 0;font-size:15px}.ex i{flex:none;width:3.1em;font-style:normal;font-size:13px;color:var(--sub);line-height:26px}.vw td{vertical-align:top}.rw{cursor:pointer}.rw:hover td{background:color-mix(in srgb,var(--soft) 45%,var(--card))}
 @media(max-width:600px){.cal .d{min-height:46px}.cal .ev{font-size:0;height:5px;padding:0;background:var(--brand)}.cal .ev.edu{background:#d09a2c}.cal .ev.off{background:#9aa8b1}.cal .more{display:none}.vw .tag{padding:2px 6px;font-size:13px}.ex{flex-direction:column;gap:0}}
 .full main{max-width:none;padding:0}.full #sample{max-width:1180px;margin:0 auto;padding:16px 16px 0}#me button{border:0;background:none;color:inherit;text-decoration:underline;padding:4px 6px}#csf{display:block;width:100%;height:calc(100dvh - 104px);min-height:480px;border:0}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#14222b;color:#fff;border:1px solid #48565f;padding:12px 20px;border-radius:24px;z-index:9;max-width:92vw}
@@ -248,9 +248,9 @@ function bp() {
   const C = B.companies.filter(c => !S.co || c.name === S.co), now0 = B.week === B.weeks[0].id, n = now0 ? 5 : 4;
   $('v-bp').innerHTML = `<div class="tools"><select id="week" aria-label="측정한 주">${B.weeks.map(w => `<option value="${w.id}"${w.id === B.week ? ' selected' : ''}>${h(w.label)} ${md(w.id)}~${md(add(w.id, 6))}</option>`).join('')}</select>
 <select id="co" aria-label="업체"><option value="">전체 업체</option>${B.companies.map(c => `<option${c.name === S.co ? ' selected' : ''}>${h(c.name)}</option>`).join('')}</select><span class="sp"></span><button class="btn" data-go="reread">사진 다시 읽기</button><button class="btn" data-go="reload">새로 고침</button></div>
-<section class="card"><h2>취약근로자 ${C.reduce((k, c) => k + c.workers.length, 0)}명<small>이름을 누르면 날짜별 혈압</small></h2>
+<section class="card"><h2>취약근로자 ${C.reduce((k, c) => k + c.workers.length, 0)}명<small>행을 누르면 건강카드 · 이름을 누르면 날짜별 혈압</small></h2>
 <table class="vw"><thead><tr><th>성명</th>${now0 ? '<th class="hide">출근</th>' : ''}<th>구분</th><th>검진 결과</th><th>최고 혈압</th></tr></thead><tbody>${C.map(c => `<tr class="co"><td colspan="${n}">${h(c.name)} <small>${c.workers.length}명</small></td></tr>` + (c.workers.map(w => { const k = c.name + '|' + w.name, top = worst(w);
-      return `<tr><td><button class="nm" data-go="w:${h(k)}" aria-expanded="${S.open === k}">${h(w.name)}</button><span class="kd">${h(w.job)}</span></td>${now0 ? `<td class="hide"><span class="tag ${came(w)[1]}">${came(w)[0]}</span></td>` : ''}<td>${kinds(w)}</td><td>${exams(w)}</td><td>${top ? over(top) ? `<span class="tag bad">${top.high}/${top.low}</span>` : top.high + '/' + top.low : '–'}</td></tr>` + (S.open === k ? detail(c, w, k, n) : ''); }).join('') || `<tr><td colspan="${n}" class="none">등록된 근로자가 없습니다.</td></tr>`)).join('')}</tbody></table></section>`;
+      return `<tr class="rw" data-go="card:${h(k)}"><td><button class="nm" data-go="w:${h(k)}" aria-expanded="${S.open === k}">${h(w.name)}</button><span class="kd">${h(w.job)}</span></td>${now0 ? `<td class="hide"><span class="tag ${came(w)[1]}">${came(w)[0]}</span></td>` : ''}<td>${kinds(w)}</td><td>${exams(w)}</td><td>${top ? over(top) ? `<span class="tag bad">${top.high}/${top.low}</span>` : top.high + '/' + top.low : '–'}</td></tr>` + (S.open === k ? detail(c, w, k, n) : ''); }).join('') || `<tr><td colspan="${n}" class="none">등록된 근로자가 없습니다.</td></tr>`)).join('')}</tbody></table></section>`;
 }
 // 노션 근로자 이력정보에서 이름과 업체명이 모두 같은 사람을 찾아 붙입니다.
 const kinds = w => w.notion && w.notion.kinds.length ? w.notion.kinds.map(k => `<span class="tag">${h(k)}</span>`).join(' ') : `<span class="none">${S.bp.notion === false ? '연결 전' : S.bp.notion === 'err' ? '불러오지 못함' : '–'}</span>`;
@@ -312,7 +312,7 @@ const ACT = {
   }
 };
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-go]'); if (!b) return;
+  const b = e.target.closest('[data-go]'); if (!b || (b.tagName === 'TR' && String(getSelection()))) return; // 글자를 긁어 복사할 때는 넘어가지 않습니다.
   const s = b.dataset.go, i = s.indexOf(':'); ACT[i < 0 ? s : s.slice(0, i)](i < 0 ? '' : s.slice(i + 1), b);
 });
 // 탭을 누르면 그 탭의 첫 화면으로, 로고와 제목을 누르면 오늘 현황으로 갑니다. 쓰던 상담일지는 지우지 않습니다.
