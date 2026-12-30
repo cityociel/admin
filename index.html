@@ -417,7 +417,7 @@ function gaps(w) {
 }
 // 가장 최근 혈압. 같은 주에 기준 이상이 더 있었으면 뒤에 붙입니다.
 function bpText(w) {
-  const R = [...w.read].sort((p, q) => (p.day + p.time < q.day + q.time ? 1 : -1)), f = r => md(r.day) + ' ' + r.time + ' ' + r.high + '/' + r.low; if (!R.length) return '';
+  const R = [...w.read].sort((p, q) => (p.day + p.time < q.day + q.time ? 1 : -1)), f = r => md(r.day) + ' ' + (r.by === '입력' ? (r.time < '12' ? '오전' : '오후') : r.time) + ' ' + r.high + '/' + r.low; if (!R.length) return '';
   const o = R.slice(1).filter(over); return f(R[0]) + (over(R[0]) ? ' (기준 이상)' : '') + (o.length ? '\n이번 주 기준 이상: ' + o.map(f).join(', ') : '');
 }
 function openCard(k) {
