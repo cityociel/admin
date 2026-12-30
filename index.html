@@ -66,7 +66,9 @@ dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);co
 @media(max-width:1000px){.cw h2 small{display:none}}
 @media(max-width:820px){.cw{grid-template-columns:minmax(0,1fr);gap:0}}
 @media(max-width:600px){}
-.ex{display:flex;gap:8px;margin:2px 0;font-size:15px}.ex i{flex:none;width:3.1em;font-style:normal;font-size:13px;color:var(--sub);line-height:26px}.vw td{vertical-align:top}.rw{cursor:pointer}.rw:hover td{background:color-mix(in srgb,var(--soft) 45%,var(--card))}
+.ex{display:flex;gap:8px;margin:2px 0;font-size:15px}.ex i{flex:none;width:3.1em;font-style:normal;font-size:13px;color:var(--sub);line-height:26px}.vw td{vertical-align:top}.rw{cursor:pointer}.dy{margin:0 0 18px}.dh{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:0 0 8px}.dh small{color:var(--sub);font-size:14px}.dy .grid{grid-template-columns:repeat(7,minmax(0,1fr))}.dy .grid div{background:var(--bg);font-size:15px}.dy .grid .now{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}@media(max-width:900px){.dy .grid{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}}
+.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:14px}.tile{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:11px 14px;min-height:88px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;font-size:15px;color:var(--sub)}.tile b{font-size:29px;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}.tile:hover{border-color:var(--brand)}.tile[aria-pressed=true]{border-color:var(--brand);background:var(--soft)}.tile.b b{color:var(--bad)}.tile.w b{color:var(--warn)}@media(max-width:820px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tile{padding:9px 10px;font-size:14px;min-height:78px}.tile b{font-size:24px}}
+.ms{table-layout:fixed}.ms .tg2{display:flex;flex-wrap:wrap;gap:5px}.ms .co td{border:0}.ms .co span{float:right;color:var(--warn);font-size:14px}.ms tr.rw td{vertical-align:middle}@media(max-width:700px){.mm,.mm tbody{display:block}.mm colgroup,.mm thead{display:none}.mm tr.rw{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:10px 0;border-bottom:1px solid var(--line)}.mm tr.rw td{border:0;padding:0}.mm tr.rw td.hide{display:none}.mm tr.rw td:nth-child(2){grid-column:1/-1;grid-row:2}.mm tr.co{display:block;padding:8px 10px}.mm tr.co td{display:block;padding:0}}.ckl .nm{font-weight:500;padding:2px 0}.ckl td{vertical-align:top}.rw:hover td{background:color-mix(in srgb,var(--soft) 45%,var(--card))}
 @media(max-width:600px){.cal .d{min-height:46px}.cal .ev{font-size:0;height:5px;padding:0;background:var(--brand)}.cal .ev.edu{background:#d09a2c}.cal .ev.off{background:#9aa8b1}.cal .more{display:none}.vw .tag{padding:2px 6px;font-size:13px}.ex{flex-direction:column;gap:0}}
 .full main{max-width:none;padding:0}.full #sample{max-width:1180px;margin:0 auto;padding:16px 16px 0}#me button{border:0;background:none;color:inherit;text-decoration:underline;padding:4px 6px}#csf{display:block;width:100%;height:calc(100dvh - 104px);min-height:480px;border:0}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#14222b;color:#fff;border:1px solid #48565f;padding:12px 20px;border-radius:24px;z-index:9;max-width:92vw}
@@ -248,9 +250,9 @@ function bp() {
   const C = B.companies.filter(c => !S.co || c.name === S.co), now0 = B.week === B.weeks[0].id, n = now0 ? 5 : 4;
   $('v-bp').innerHTML = `<div class="tools"><select id="week" aria-label="측정한 주">${B.weeks.map(w => `<option value="${w.id}"${w.id === B.week ? ' selected' : ''}>${h(w.label)} ${md(w.id)}~${md(add(w.id, 6))}</option>`).join('')}</select>
 <select id="co" aria-label="업체"><option value="">전체 업체</option>${B.companies.map(c => `<option${c.name === S.co ? ' selected' : ''}>${h(c.name)}</option>`).join('')}</select><span class="sp"></span><button class="btn" data-go="reread">사진 다시 읽기</button><button class="btn" data-go="reload">새로 고침</button></div>
-<section class="card"><h2>취약근로자 ${C.reduce((k, c) => k + c.workers.length, 0)}명<small>행을 누르면 건강카드 · 이름을 누르면 날짜별 혈압</small></h2>
+<section class="card"><h2>취약근로자 ${C.reduce((k, c) => k + c.workers.length, 0)}명<small>행을 누르면 건강카드와 날짜별 혈압</small></h2>
 <table class="vw"><thead><tr><th>성명</th>${now0 ? '<th class="hide">출근</th>' : ''}<th>구분</th><th>검진 결과</th><th>최고 혈압</th></tr></thead><tbody>${C.map(c => `<tr class="co"><td colspan="${n}">${h(c.name)} <small>${c.workers.length}명</small></td></tr>` + (c.workers.map(w => { const k = c.name + '|' + w.name, top = worst(w);
-      return `<tr class="rw" data-go="card:${h(k)}"><td><button class="nm" data-go="w:${h(k)}" aria-expanded="${S.open === k}">${h(w.name)}</button><span class="kd">${h(w.job)}</span></td>${now0 ? `<td class="hide"><span class="tag ${came(w)[1]}">${came(w)[0]}</span></td>` : ''}<td>${kinds(w)}</td><td>${exams(w)}</td><td>${top ? over(top) ? `<span class="tag bad">${top.high}/${top.low}</span>` : top.high + '/' + top.low : '–'}</td></tr>` + (S.open === k ? detail(c, w, k, n) : ''); }).join('') || `<tr><td colspan="${n}" class="none">등록된 근로자가 없습니다.</td></tr>`)).join('')}</tbody></table></section>`;
+      return `<tr class="rw" data-go="card:${h(k)}"><td><button class="nm" data-go="card:${h(k)}">${h(w.name)}</button><span class="kd">${h(w.job)}</span></td>${now0 ? `<td class="hide"><span class="tag ${came(w)[1]}">${came(w)[0]}</span></td>` : ''}<td>${kinds(w)}</td><td>${exams(w)}</td><td>${top ? over(top) ? `<span class="tag bad">${top.high}/${top.low}</span>` : top.high + '/' + top.low : '–'}</td></tr>`; }).join('') || `<tr><td colspan="${n}" class="none">등록된 근로자가 없습니다.</td></tr>`)).join('')}</tbody></table></section>`;
 }
 // 노션 근로자 이력정보에서 이름과 업체명이 모두 같은 사람을 찾아 붙입니다.
 const kinds = w => w.notion && w.notion.kinds.length ? w.notion.kinds.map(k => `<span class="tag">${h(k)}</span>`).join(' ') : `<span class="none">${S.bp.notion === false ? '연결 전' : S.bp.notion === 'err' ? '불러오지 못함' : '–'}</span>`;
@@ -261,12 +263,13 @@ function exams(w) {
   return [['직업성', x.special], ['일반', x.general]].map(([t, e]) => { if (!e) return `<p class="ex"><i>${t}</i><span class="none">기록 없음</span></p>`; const L = parse(e.note, e.kind).filter(o => o.name !== '생활습관').map(o => o.name);
     return `<p class="ex"><i>${t}</i><span><span class="tag ${exTone(e.result)}">${h(e.result)}</span> ${h(L.slice(0, 2).join(', '))}${L.length > 2 ? ` 외 ${L.length - 2}` : ''}</span></p>`; }).join('');
 }
-function detail(c, w, k, n) {
-  const g = [0, 1, 2, 3, 4, 5, 6].map(i => add(S.bp.week, i)).map(d => { const f = am => { const inH = t => (Number(t.slice(0, 2)) < 12) === am, r = w.read.filter(x => x.day === d && inH(x.time)), p = w.shots.filter(t => t.slice(0, 10) === d && inH(t.slice(11)));
-      return r.length ? r.map(x => over(x) ? `<span class="hi">${x.high}/${x.low}</span>` : x.high + '/' + x.low).join(', ') : p.length ? '사진 있음' : '<em>없음</em>'; }; return `<div><b>${md(d)}</b>오전 ${f(true)}<br>오후 ${f(false)}</div>`; }).join('');
-  const pics = S.pics[k + S.bp.week];
-  return `<tr class="det"><td colspan="${n}"><div class="grid">${g}</div>${w.notes.length ? '<p class="none">' + h(w.notes.join(' · ')) + '</p>' : ''}${pics ? '<div class="pics">' + pics.map((u, i) => `<img src="${h(u)}" alt="제출 사진 ${i + 1}">`).join('') + '</div>' : ''}
-<div class="row"><button class="fill" data-go="card:${h(k)}">건강카드·상담</button>${w.photo + w.slip && !pics ? `<button class="btn" data-go="pics">제출 사진 보기</button>` : ''}<button class="btn" data-go="hide">명단에서 제외</button></div></td></tr>`;
+// 건강상담일지 맨 위: 고른 주의 날짜별 혈압과 제출 사진
+function daily() {
+  const w = C.w, b = worst(w), n = w.read.length;
+  const g = [0, 1, 2, 3, 4, 5, 6].map(i => add(C.week, i)).map(d => { const f = am => { const inH = t => (Number(t.slice(0, 2)) < 12) === am, r = w.read.filter(x => x.day === d && inH(x.time)), p = w.shots.filter(t => t.slice(0, 10) === d && inH(t.slice(11)));
+      return r.length ? r.map(x => over(x) ? `<span class="hi">${x.high}/${x.low}</span>` : x.high + '/' + x.low).join(', ') : p.length ? '사진 있음' : '<em>없음</em>'; }; return `<div${d === today() ? ' class="now"' : ''}><b>${md(d)}</b>오전 ${f(true)}<br>오후 ${f(false)}</div>`; }).join('');
+  const pics = S.pics[C.k + C.week];
+  return `<div class="dy"><p class="dh"><b>날짜별 혈압</b><small>${md(C.week)}~${md(add(C.week, 6))}${n ? ' · ' + n + '번 측정' : ' · 측정값 없음'}</small>${b && over(b) ? '<span class="tag bad">기준 이상 있음</span>' : ''}</p><div class="grid">${g}</div>${w.notes.length ? '<p class="none">' + h(w.notes.join(' · ')) + '</p>' : ''}${pics ? '<div class="pics">' + pics.map((u, i) => `<img src="${h(u)}" alt="제출 사진 ${i + 1}">`).join('') + '</div>' : ''}${w.photo + w.slip && !pics ? '<div class="row"><button class="btn" data-go="pics">제출 사진 보기</button></div>' : ''}</div>`;
 }
 const VIEW = { home, cs, bp, card: () => card(), ms: () => ms() };
 function show(t) {
@@ -285,17 +288,15 @@ async function load() { setTimeout(warm, 800); loadWx(); // 한쪽이 실패해�
   await Promise.all([loadCs().then(draw), loadBp(S.bp && S.bp.week).then(draw)]);
   const b = [S.bad.jobs, S.bad.bp].filter(Boolean); $('err').hidden = !b.length; $('err').textContent = b.join(' / ');
 }
-const cur = () => { const [c, n] = S.open.split('|'); return { c, n }; };
 let sure = 0;
 const ACT = {
   bye: () => { store('cm-t', null); location.reload(); },
   tab: v => show(v),
   job: v => { show('cs'); cs(v); scrollTo(0, 0); },
   co: v => { S.co = v; show('bp'); scrollTo(0, 0); },
-  w: v => { S.open = S.open === v ? '' : v; sure = 0; draw(); },
   reload: () => load().then(() => toast('새로 고쳤습니다')),
   nopen: () => toast('연결하면 노션의 근로자 이력정보가 열립니다'),
-  pics: async () => { const { c, n } = cur(), k = S.open + S.bp.week; try { S.pics[k] = await call('bp', 'adminPhotos', c, S.bp.week, n); draw(); } catch (e) { toast(e.message); } },
+  pics: async (v, b) => { const { co, week } = C, n = C.w.name, k = C.k; b.disabled = true; b.textContent = '불러오는 중'; try { S.pics[k + week] = await call('bp', 'adminPhotos', co, week, n); if (S.tab === 'card' && C.k === k) keep(); } catch (e) { b.disabled = false; b.textContent = '제출 사진 보기'; toast(e.message); } },
   // 용지와 촬영일시 없는 측정 사진 중 아직 못 읽은 것을 한 장씩 다시 읽습니다.
   reread: async (v, b) => {
     const skip = []; let ok = 0; b.disabled = true; b.textContent = '읽는 중';
@@ -308,7 +309,7 @@ const ACT = {
   },
   hide: async (v, b) => {
     if (Date.now() - sure > 4000) { sure = Date.now(); b.textContent = '한 번 더 누르면 제외'; return; }
-    const { c, n } = cur(); try { await call('bp', 'hideWorker', c, n); S.open = ''; await loadBp(S.bp.week); draw(); toast(n + ' 제외했습니다'); } catch (e) { toast(e.message); }
+    const c = C.co, n = C.w.name; try { await call('bp', 'hideWorker', c, n); await loadBp(S.bp.week); C = null; show('bp'); scrollTo(0, 0); toast(n + ' 제외했습니다'); } catch (e) { toast(e.message); }
   }
 };
 document.addEventListener('click', e => {
@@ -319,7 +320,7 @@ document.addEventListener('click', e => {
 function first(k) {
   if (k === 'home') Object.assign(P0, { ym: '', day: '', mode: 'wk' });
   if (k === 'bp') { S.open = ''; S.co = ''; if (S.bp && S.bp.week !== S.bp.weeks[0].id) loadBp('').then(draw); }
-  if (k === 'ms') Object.assign(M, { p: null, q: '', co: '' });
+  if (k === 'ms') Object.assign(M, { p: null, q: '', co: '', f: '', y: 0 });
   if (k === 'cs') { const f = $('csf'); try { if (f && f.contentWindow.location.hash) f.contentWindow.location.hash = ''; } catch (e) {} }
   show(k); scrollTo(0, 0); if (k === 'home') loadCs().then(draw);
 }
@@ -421,24 +422,26 @@ function bpText(w) {
 }
 function openCard(k) {
   const [c, n] = k.split('|'), co = S.bp.companies.find(x => x.name === c), w = co && co.workers.find(x => x.name === n); if (!w) return;
-  if (!C || C.k !== k) { C = { k, w, co: c, items: suggest(w), wx: {}, A: {}, text: '', next: '', sign: { w: '', m: '' }, back: S.tab === 'card' ? 'home' : S.tab, saved: false };
+  sure = 0;
+  if (!C || C.k !== k) { C = { k, w, co: c, week: S.bp.week, items: suggest(w), wx: {}, A: {}, text: '', next: '', sign: { w: '', m: '' }, back: S.tab === 'card' ? 'home' : S.tab, saved: false };
     C.bp = bpText(w); }
+  else { const old = bpText(C.w); C.w = w; C.week = S.bp.week; if (!locked() && C.bp === old) C.bp = bpText(w); C.back = S.tab === 'card' ? C.back : S.tab; }
   show('card'); scrollTo(0, 0);
 }
 const locked = () => !!(C.sign.w || C.sign.m);
 const exam = (t, e) => e ? `<div><dt>${t}</dt><dd><span class="tag ${/^[CD]1/.test(e.result) ? 'bad' : /D2|유질환|의심/.test(e.result) ? 'warn' : 'no'}">${h(e.result)}</span> ${h(e.kind)} · ${h(e.date.replace(/-/g, '.'))}${e.fit ? ' · 적합여부 ' + h(e.fit) : ''}<br><span class="pre">${h(e.note)}</span></dd></div>` : `<div><dt>${t}</dt><dd class="none">기록 없음</dd></div>`;
 function card() {
   if (!C) return show('home');
-  const w = C.w, x = info(w), G = gaps(w), b = worst(w), R = [...w.read].sort((p, q) => (p.day + p.time < q.day + q.time ? -1 : 1)), dis = locked() ? ' disabled' : '';
+  const w = C.w, x = info(w), G = gaps(w), dis = locked() ? ' disabled' : '';
   const danger = Object.values(C.wx).some(a => a.some(s => s[0] === '!'));
   $('v-card').innerHTML = `<div class="tools"><button class="btn" data-go="cback">← 돌아가기</button></div>
 <section class="card"><h2>${h(w.name)}<small>${h(C.co)} ${h(w.job)}${x.birth ? ' · ' + h(x.birth.replace(/-/g, '.')) + '생' : ''}</small><span class="r tag ${came(w)[1]}">${came(w)[0]}</span></h2>
 ${G.length ? `<ul class="gap">${G.map(g => '<li>' + h(g) + '</li>').join('')}</ul>` : ''}
 <dl class="hc">${exam('직업성 (배치전·특수)', x.special)}${exam('일반검진', x.general)}
-<div><dt>이번 주 혈압</dt><dd>${R.length ? R.map(r => `<span class="${over(r) ? 'hi' : ''}">${r.high}/${r.low}</span>`).join(' → ') : '<span class="none">기록 없음</span>'}${b && over(b) ? '<br><span class="tag bad">기준 이상 있음</span>' : ''}</dd></div>
 <div><dt>취약근로자 구분</dt><dd>${h(x.kinds.join(', ') || '비어 있음')}</dd></div></dl>
-<div class="row">${API && x.url ? `<a class="btn" href="${h(x.url)}" target="_blank" rel="noopener">노션 이력 열기</a>` : '<button class="btn" data-go="nopen">노션 이력 열기</button>'}</div></section>
+<div class="row">${API && x.url ? `<a class="btn" href="${h(x.url)}" target="_blank" rel="noopener">노션 이력 열기</a>` : '<button class="btn" data-go="nopen">노션 이력 열기</button>'}<button class="btn" data-go="hide">명단에서 제외</button></div></section>
 <section class="card"><h2>건강상담일지<small>${md(today())}</small></h2>
+${daily()}
 ${locked() ? '<p class="lock">서명을 받아 내용이 잠겼습니다. <button class="btn" data-go="unlock">서명 지우고 수정</button></p>' : ''}
 <fieldset${dis}><legend>1. 소견과 안내</legend><p class="key">결과지 문구를 읽어 채웠습니다. 고치거나 뺄 수 있습니다.</p>
 ${C.items.map((o, i) => `<div class="tp"><div class="th"><input id="n-${i}" data-n="${i}" value="${h(o.name)}" aria-label="소견"><span class="tag ${/^D1|^C1/.test(o.grade) ? 'bad' : o.grade ? 'warn' : 'no'}">${h(o.grade || o.src || '추가')}</span><button type="button" class="btn" data-go="idel:${i}">빼기</button></div>
@@ -589,7 +592,7 @@ const SIZE = [
   { t: '100g·100㎖ 이하', n: 8, w: 91, h: 65, mini: true }, { t: '5ℓ 미만', n: 6, w: 91, h: 88 }, { t: '5ℓ 이상 50ℓ 미만', n: 4, w: 91, h: 134 },
   { t: '50ℓ 이상 200ℓ 미만', n: 2, w: 186, h: 134 }, { t: '200ℓ 이상', n: 1, w: 186, h: 272 }];
 const REG = { 측정: '작업환경측정', 관리대상: '관리대상', 특별관리: '특별관리', 허용기준: '허용기준', 특수검진: '특수검진', 특수검진12: '특수검진 12개월' };
-let M = { list: null, q: '', co: '', p: null };
+let M = { list: null, q: '', co: '', f: '', y: 0, p: null };
 /* 유해·위험 문구로 볼 때 있어야 하는 그림문자. 겹치면 우선순위에 따라 하나만 둡니다. */
 function needPic(H) {
   const c = H.map(x => x[0]), has = re => c.some(x => re.test(x)), R = new Set();
@@ -633,14 +636,51 @@ async function ms() {
   if (!M.list) { $('v-ms').innerHTML = '<p class="none">불러오는 중입니다.</p>'; try { const D = await call('bp', 'adminChem'); M.warn = D.warn || ''; M.list = unpack(D); } catch (e) { $('v-ms').innerHTML = `<div class="card"><p class="none">화학물질 자료를 불러오지 못했습니다. ${h(e.message)}</p></div>`; return; } }
   M.p ? chem() : chems();
 }
-function rowsMs() {
-  const q = M.q.trim().toLowerCase(), L = M.list.filter(p => (!M.co || p.co.includes(M.co)) && (!q || [p.n, p.mk, p.job, ...(p.comp || []).flatMap(c => [c.n, c.cas])].join(' ').toLowerCase().includes(q)));
-  return L.map(p => { const sp = (p.comp || []).some(c => c.r.includes('특별관리')); return `<tr><td><button class="nm" data-go="chem:${p.id}">${h(p.n)}</button><span class="kd">${h(p.mk)}</span></td><td class="hide">${h(p.co.join(', '))}</td><td class="hide">${h(p.job)}</td><td>${(p.comp ? p.comp.length : p.k)}종${sp ? '<br><span class="tag bad">특별관리</span>' : ''}</td><td><span class="tag ${ST[p.st][1]}">${ST[p.st][0]}</span></td></tr>`; }).join('') || '<tr><td colspan="5" class="none">찾는 제품이 없습니다.</td></tr>';
+// 2021.1.16: 물질안전보건자료 제출 제도가 시작된 날. 그 전에 만든 자료는 최신본이 있는지 확인합니다.
+const MCUT = '2021-01-16';
+const regs = p => new Set((p.comp || []).flatMap(c => c.r).map(r => r === '특수검진12' ? '특수검진' : r));
+const blankReg = p => (p.comp || []).some(c => c.x);
+const WHY = { nofile: '원본 파일 없음', src: '원본 다시 확인', old: '개정일이 오래됨', norev: '개정일 없음' };
+const why = p => p.st === 'nofile' ? 'nofile' : p.st === 'link' || p.st === 'new' ? 'src' : !p.rev ? 'norev' : p.rev < MCUT ? 'old' : '';
+const MF = [['', '전체 제품', () => true, ''], ['측정', '작업환경측정', p => regs(p).has('측정'), ''], ['특수검진', '특수건강검진', p => regs(p).has('특수검진'), ''], ['관리대상', '관리대상물질', p => regs(p).has('관리대상'), ''], ['특별관리', '특별관리물질', p => regs(p).has('특별관리'), 'b'], ['bad', '확인 필요', p => !!why(p), 'w']];
+const msHit = p => { const q = M.q.trim().toLowerCase(); return (!M.co || p.co.includes(M.co)) && (!q || [p.n, p.mk, p.job, ...(p.comp || []).flatMap(c => [c.n, c.cas])].join(' ').toLowerCase().includes(q)); };
+const msList = () => M.list.filter(p => msHit(p) && MF.find(f => f[0] === M.f)[2](p));
+// 여러 업체가 함께 쓰는 제품은 업체마다 나옵니다.
+const byCo = L => (M.co ? [M.co] : [...new Set(L.flatMap(p => p.co.length ? p.co : ['업체 미지정']))].sort((a, b) => a.localeCompare(b, 'ko'))).map(c => [c, L.filter(p => p.co.includes(c) || (!p.co.length && c === '업체 미지정'))]).filter(x => x[1].length);
+const regTags = p => { const R = regs(p), T = [['특별관리', 'bad'], ['관리대상', 'warn'], ['측정', ''], ['특수검진', '']].filter(t => R.has(t[0])).map(t => `<span class="tag ${t[1]}">${t[0]}</span>`); if (blankReg(p)) T.push('<span class="tag no">규제 확인 전</span>'); return T.join('') || '<span class="none">해당 없음</span>'; };
+const dot = d => h((d || '').replace(/-/g, '.'));
+function msRows() {
+  const G = byCo(msList()); if (!G.length) return '<p class="none">찾는 제품이 없습니다.</p>';
+  return `<table class="ms mm"><colgroup><col><col style="width:33%"><col class="hide" style="width:8%"><col class="hide" style="width:14%"><col style="width:13%" class="lst"></colgroup><thead><tr><th>제품명</th><th>규제</th><th class="hide">성분</th><th class="hide">MSDS 개정일</th><th>경고표지</th></tr></thead><tbody>${G.map(([c, L]) => { const n = L.filter(why).length; return `<tr class="co"><td colspan="5">${h(c)} <small>${L.length}개</small>${n ? `<span>확인 필요 ${n}개</span>` : ''}</td></tr>` + L.map(p => { const o = p.rev && p.rev < MCUT;
+    return `<tr class="rw" data-go="chem:${p.id}"><td><button class="nm" data-go="chem:${p.id}">${h(p.n)}</button><span class="kd">${h(p.mk)}</span></td><td><div class="tg2">${regTags(p)}</div></td><td class="hide">${p.comp ? p.comp.length : p.k}종</td><td class="hide">${p.rev ? dot(p.rev) : '<span class="tag warn">없음</span>'}${o ? '<br><span class="tag warn">개정본 확인</span>' : ''}</td><td><span class="tag ${ST[p.st][1]}">${ST[p.st][0]}</span></td></tr>`; }).join(''); }).join('')}</tbody></table>`;
+}
+const WHO = { nofile: '업체에서 MSDS를 받아 올려야 경고표지를 출력할 수 있습니다', src: '노션에 올린 파일을 확인하거나 문구를 옮겨야 합니다', old: '2021.1.16 전에 만든 자료입니다. 업체에 최신본이 있는지 확인하세요', norev: '원본에서 개정일을 찾아 노션에 적어 주세요', reg: '성분의 규제 칸이 노션에 비어 있습니다. 위 개수와 따로 셉니다' };
+function msCheck() {
+  const A = M.list.filter(msHit), box = (k, t, L, tone) => { if (!L.length) return ''; L = [...L].sort((a, b) => (a.rev || '') < (b.rev || '') ? -1 : 1);
+    return `<section class="card ckl"><h2><span class="tag ${tone}">${L.length}개</span>${t}<small>${WHO[k]}</small></h2><table class="ms"><colgroup><col style="width:24%"><col style="width:64px"><col></colgroup><thead><tr><th>협력업체</th><th>개수</th><th>제품</th></tr></thead><tbody>${byCo(L).sort((a, b) => b[1].length - a[1].length).map(([c, P]) => `<tr><td><b>${h(c)}</b></td><td>${P.length}개</td><td>${P.map(p => `<button class="nm" data-go="chem:${p.id}">${h(p.n)}</button>${k === 'old' ? ' ' + p.rev.slice(0, 4) : ''}`).join(', ')}</td></tr>`).join('')}</tbody></table></section>`; };
+  return (Object.keys(WHY).map(k => box(k, WHY[k], A.filter(p => why(p) === k), k === 'nofile' ? 'bad' : 'warn')).join('') || '<section class="card"><p class="none">확인할 제품이 없습니다.</p></section>') + box('reg', '규제 확인 전', A.filter(blankReg), 'no');
+}
+function msDraw() {
+  const B = M.list.filter(p => !M.co || p.co.includes(M.co)), f = MF.find(x => x[0] === M.f), n = msList().length;
+  $('ms-t').innerHTML = MF.map(x => `<button type="button" class="tile ${x[3]}" data-go="msf:${x[0]}" aria-pressed="${M.f === x[0]}">${x[1]}<span><b>${B.filter(x[2]).length}</b>개</span></button>`).join('');
+  $('ms-pr').textContent = M.f === 'bad' ? '업체별 요청 목록 출력' : '점검표 출력';
+  $('ms-b').innerHTML = M.f === 'bad' ? msCheck() : `<section class="card"><h2>MSDS 관리대장<small>${f[0] ? h(f[1]) + ' ' : ''}${n}개 · 행을 누르면 성분과 경고표지</small></h2>${msRows()}</section>`;
 }
 function chems() {
   const co = [...new Set(M.list.flatMap(p => p.co))].sort();
-  $('v-ms').innerHTML = `<div class="tools"><input id="ms-q" type="search" placeholder="제품명, 성분, CAS 번호" value="${h(M.q)}" aria-label="화학물질 검색"><select id="ms-co" aria-label="협력업체"><option value="">전체 업체</option>${co.map(c => `<option${c === M.co ? ' selected' : ''}>${h(c)}</option>`).join('')}</select></div>${M.warn ? `<p class="gap" style="padding-left:14px">${h(M.warn)}</p>` : ''}
-<section class="card"><h2>MSDS 관리대장<small>${M.list.length}개 · 경고표지 ${M.list.filter(p => 'ok none'.includes(p.st)).length}개</small></h2><table><thead><tr><th>제품명</th><th class="hide">협력업체</th><th class="hide">공종</th><th>성분</th><th>표지·관리요령</th></tr></thead><tbody id="ms-b">${rowsMs()}</tbody></table></section>`;
+  $('v-ms').innerHTML = `<div class="tiles" id="ms-t"></div><div class="tools"><input id="ms-q" type="search" placeholder="제품명, 성분, CAS 번호" value="${h(M.q)}" aria-label="화학물질 검색"><select id="ms-co" aria-label="협력업체"><option value="">전체 업체</option>${co.map(c => `<option${c === M.co ? ' selected' : ''}>${h(c)}</option>`).join('')}</select><span class="sp"></span><button class="fill" id="ms-pr" data-go="mslist"></button></div>${M.warn ? `<p class="gap" style="padding-left:14px">${h(M.warn)}</p>` : ''}<div id="ms-b"></div>`;
+  msDraw();
+}
+/* 점검표와 요청 목록: 세로 A4, 업체마다 새 쪽에서 시작합니다. */
+const LCSS = `@page{size:A4 portrait;margin:13mm 12mm}*{box-sizing:border-box}body{margin:0;color:#000;background:#fff;font:10.5pt/1.4 "Malgun Gothic","IBM Plex Sans KR","Noto Sans CJK KR",sans-serif;word-break:keep-all;-webkit-print-color-adjust:exact;print-color-adjust:exact}section+section{break-before:page}.hd{display:flex;justify-content:space-between;align-items:flex-end;margin:0 0 4mm}h1{font-size:18pt;line-height:1.2;margin:0}.hd p{margin:0;text-align:right}table{border-collapse:collapse;width:calc(100% - 1mm);table-layout:fixed;margin:0 0 4mm}th,td{border:1px solid #555;padding:1mm 1.5mm;text-align:left;vertical-align:middle;overflow-wrap:anywhere}th{background:#eef1f4;text-align:center;font-weight:700}.c{text-align:center}tr{break-inside:avoid}thead{display:table-header-group}.sum td{text-align:center;font-size:14pt;font-weight:700}small{font-size:8.5pt;color:#333}.nt{margin:0;font-size:9pt;color:#333}`;
+function listDoc() {
+  const bad = M.f === 'bad', L = msList(), f = MF.find(x => x[0] === M.f), hd = (t, c) => `<div class="hd"><div>시티오씨엘 7단지<h1>${t}</h1></div><p>${dot(today())} 기준<br><b>${h(c)}</b></p></div>`;
+  const ASK = { nofile: 'MSDS 원본 제출', src: 'MSDS 원본 다시 제출', old: '최신 개정본 제출', norev: '개정일이 적힌 원본 제출' }, o = x => x ? '○' : '';
+  const body = byCo(L).map(([c, P]) => bad
+    ? `<section>${hd('MSDS 보완 요청 목록', c)}<table><colgroup><col style="width:11mm"><col><col style="width:44mm"><col style="width:24mm"><col style="width:42mm"><col style="width:14mm"></colgroup><thead><tr><th>번호</th><th>제품명</th><th>제조·공급사</th><th>지금 개정일</th><th>요청 내용</th><th>제출</th></tr></thead><tbody>${P.map((p, i) => `<tr><td class="c">${i + 1}</td><td><b>${h(p.n)}</b></td><td>${h(p.mk)}</td><td class="c">${dot(p.rev) || '없음'}</td><td>${ASK[why(p)]}</td><td class="c">□</td></tr>`).join('')}</tbody></table><p class="nt">최신 개정본이 따로 없으면 공급사에 확인한 내용을 알려 주세요.</p></section>`
+    : `<section>${hd('MSDS 관리대장' + (f[0] ? ' · ' + f[1] : ''), c)}<table class="sum"><thead><tr>${MF.map(x => `<th>${x[1]}</th>`).join('')}</tr></thead><tbody><tr>${MF.map(x => `<td>${P.filter(x[2]).length}</td>`).join('')}</tr></tbody></table>
+<table><colgroup><col style="width:11mm"><col><col style="width:13mm"><col style="width:13mm"><col style="width:13mm"><col style="width:13mm"><col style="width:24mm"><col style="width:13mm"></colgroup><thead><tr><th>번호</th><th>제품명</th><th>측정</th><th>검진</th><th>관리</th><th>특별</th><th>개정일</th><th>비치</th></tr></thead><tbody>${P.map((p, i) => { const R = regs(p); return `<tr><td class="c">${i + 1}</td><td><b>${h(p.n)}</b><br><small>${h(p.mk)}${blankReg(p) ? ' · 규제 확인 전 성분 있음' : ''}</small></td><td class="c">${o(R.has('측정'))}</td><td class="c">${o(R.has('특수검진'))}</td><td class="c">${o(R.has('관리대상'))}</td><td class="c">${R.has('특별관리') ? '●' : ''}</td><td class="c">${dot(p.rev) || '없음'}</td><td class="c">□</td></tr>`; }).join('')}</tbody></table><p class="nt">측정: 작업환경측정 대상 · 검진: 특수건강검진 대상 · 관리: 관리대상 유해물질 · 특별: 특별관리물질 · 비치: 현장 점검 때 직접 표시</p></section>`).join('');
+  return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${bad ? 'MSDS 보완 요청 목록' : 'MSDS 관리대장'} ${h(M.co || '전체 업체')}</title><style>${LCSS}</style></head><body>${body}<script>addEventListener('load',function(){setTimeout(function(){print()},300)})<\/script></body></html>`;
 }
 const lack = p => [['눈에 들어갔을 때', aidOf(p, '눈')], ['피부에 접촉했을 때', aidOf(p, '피부')], ['흡입했을 때', aidOf(p, '흡입')], ['먹었을 때', aidOf(p, '먹었을 때')], ['보호구', p.ppe.length], ['취급 주의사항', p.care.length]].filter(x => !x[1]).map(x => x[0]).join(', ');
 function chem() {
@@ -648,7 +688,7 @@ function chem() {
   $('v-ms').innerHTML = `<div class="tools"><button class="btn" data-go="chem:">← 목록</button></div>
 <section class="card"><h2>${h(p.n)}<small>${h(p.mk)}</small></h2>
 <dl class="hc"><div><dt>협력업체 · 공종</dt><dd>${h(p.co.join(', '))} · ${h(p.job)}</dd></div><div><dt>MSDS 최종개정일</dt><dd>${h(p.rev.replace(/-/g, '.') || '–')}</dd></div>${p.use ? `<div><dt>용도</dt><dd>${h(p.use)}</dd></div>` : ''}${p.no ? `<div><dt>MSDS 번호</dt><dd>${h(p.no)}</dd></div>` : ''}</dl>
-${p.comp ? `<table><thead><tr><th>성분</th><th>CAS No.</th><th>함유량</th><th class="hide">노출기준(TWA)</th><th>규제</th></tr></thead><tbody>${p.comp.map(c => `<tr><td>${h(c.n)}</td><td class="nw">${h(c.cas)}</td><td>${h(c.p.replace(/(\d)(?=\D*$)/, '$1%'))}</td><td class="hide">${h(c.w || '–')}</td><td>${c.r.map(r => `<span class="tag ${r === '특별관리' ? 'bad' : r === '관리대상' ? 'warn' : 'no'}">${REG[r]}</span>`).join(' ') || (c.x ? '노션에 없음' : '–')}</td></tr>`).join('')}</tbody></table>` : `<p class="none">노션에 성분 ${p.k}종이 있습니다. 견본에는 넣지 않았습니다.</p>`}
+${p.comp ? `<table><thead><tr><th>성분</th><th>CAS No.</th><th>함유량</th><th class="hide">노출기준(TWA)</th><th>규제</th></tr></thead><tbody>${p.comp.map(c => `<tr><td>${h(c.n)}</td><td class="nw">${h(c.cas)}</td><td>${h(c.p.replace(/(\d)(?=\D*$)/, '$1%'))}</td><td class="hide">${h(c.w || '–')}</td><td>${c.r.map(r => `<span class="tag ${r === '특별관리' ? 'bad' : r === '관리대상' ? 'warn' : 'no'}">${REG[r]}</span>`).join(' ') || (c.x ? '규제 확인 전' : '–')}</td></tr>`).join('')}</tbody></table>` : `<p class="none">노션에 성분 ${p.k}종이 있습니다. 견본에는 넣지 않았습니다.</p>`}
 <div class="row"><button class="btn" data-go="mnotion">노션에서 열기</button></div></section>
 ${p.H ? '' : `<section class="card"><h2>경고표지 · 관리요령</h2><p>${{ new: '노션에 새로 올라온 제품입니다. 원본 PDF의 문구는 아직 옮기지 않아 출력할 수 없습니다. Claude에게 이 제품을 옮겨 달라고 하세요.', link: '노션에 파일 대신 구글 드라이브 링크가 들어 있어 내용을 옮기지 못했습니다. PDF를 올리면 만들 수 있습니다.', old: '원본이 2006년 양식이라 그림문자와 유해·위험 문구가 없습니다. 공급자에게 최신 MSDS를 받으세요.' }[p.st] || '노션에 MSDS 원본 파일이 없습니다. 협력업체에서 받아 올리면 만들 수 있습니다.'}</p></section>`}
 ${p.H ? `<section class="card"><h2>출력물 만들기</h2><p class="ck"><button class="btn" data-go="mk:label" aria-pressed="${M.mode === 'label'}">경고표지</button> <button class="btn" data-go="mk:guide" aria-pressed="${M.mode === 'guide'}">관리요령</button></p>
@@ -710,7 +750,9 @@ function preview() {
 }
 const docMs = () => `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${M.mode === 'label' ? '경고표지' : '관리요령'} ${h(M.p.n)}</title><style>body{margin:0}${MCSS}@media print{body{display:flex;align-items:center;justify-content:center;height:calc(100vh - 1mm)}.pg{flex:none}}@media screen{body{background:#ccc;padding:8mm}.pg{margin:0 auto;padding:12mm;box-sizing:content-box}}</style></head><body>${sheetMs()}<script>${fitLabels.toString()}addEventListener('load',function(){fitLabels(document);setTimeout(function(){print()},300)})<\/script></body></html>`;
 Object.assign(ACT, {
-  chem: id => { const p = M.list.find(x => x.id === id) || null; Object.assign(M, { p, mode: 'label', size: 4, acc: true, H: p && p.H ? pickH(p) : [], pic: p && p.pic ? [...p.pic] : [], P: p && p.P ? pickP(p) : [], g: p && p.care ? { eff: bodyH(p).join('\n'), care: p.care.join('\n'), ppe: p.ppe.join('\n'), eye: aidOf(p, '눈'), skin: aidOf(p, '피부'), inh: aidOf(p, '흡입'), ing: aidOf(p, '먹었을 때'), acc: p.aid.filter(t => /^(화재|누출):/.test(t)).join('\n') } : {} }); ms(); scrollTo(0, 0); },
+  msf: v => { M.f = M.f === v ? '' : v; msDraw(); },
+  mslist: () => { if (!msList().length) return toast('출력할 제품이 없습니다'); return out(listDoc(), M.f === 'bad' ? 'MSDS_보완요청목록' : 'MSDS_점검표'); },
+  chem: id => { const p = M.list.find(x => x.id === id) || null; if (p) M.y = scrollY; Object.assign(M, { p, mode: 'label', size: 4, acc: true, H: p && p.H ? pickH(p) : [], pic: p && p.pic ? [...p.pic] : [], P: p && p.P ? pickP(p) : [], g: p && p.care ? { eff: bodyH(p).join('\n'), care: p.care.join('\n'), ppe: p.ppe.join('\n'), eye: aidOf(p, '눈'), skin: aidOf(p, '피부'), inh: aidOf(p, '흡입'), ing: aidOf(p, '먹었을 때'), acc: p.aid.filter(t => /^(화재|누출):/.test(t)).join('\n') } : {} }); ms(); scrollTo(0, p ? 0 : M.y); },
   hall: () => { M.H = M.p.H.map(x => x[0]); $('v-ms').querySelectorAll('[data-h]').forEach(e => { e.checked = true; }); preview(); },
   mk: m => { M.mode = m; const y = scrollY; chem(); scrollTo(0, y); },
   mpic: (i, b) => { i = Number(i); M.pic = M.pic.includes(i) ? M.pic.filter(x => x !== i) : [...M.pic, i]; b.setAttribute('aria-pressed', M.pic.includes(i)); preview(); },
@@ -718,8 +760,8 @@ Object.assign(ACT, {
   mprint: () => { if (M.err) return toast(M.err); return out(docMs(), (M.mode === 'label' ? '경고표지_' : '관리요령_') + M.p.n); }
 });
 $('v-ms').addEventListener('input', e => { const t = e.target, D = t.dataset;
-  if (t.id === 'ms-q') { M.q = t.value; $('ms-b').innerHTML = rowsMs(); }
-  if (t.id === 'ms-co') { M.co = t.value; $('ms-b').innerHTML = rowsMs(); }
+  if (t.id === 'ms-q') { M.q = t.value; msDraw(); }
+  if (t.id === 'ms-co') { M.co = t.value; msDraw(); }
   if (t.id === 'ms-size') { M.size = Number(t.value); ACT.mk('label'); }
   if (t.id === 'ms-acc-on') { M.acc = t.checked; preview(); }
   if (D.h) { M.H = t.checked ? [...M.H, D.h] : M.H.filter(c => c !== D.h); preview(); }
